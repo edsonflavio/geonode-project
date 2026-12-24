@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geonode-mgb"
+version = "1.0.0"
+description = "Perfil de Metadados Geoespaciais do Brasil (MGB 2.0) para o editor de metadados do GeoNode"
+requires-python = ">=3.10"
+dependencies = ["requests", "jsonschema"]
+
+[tool.setuptools.packages.find]
+include = ["geonode_mgb*"]
+
+[tool.setuptools.package-data]
+geonode_mgb = ["schemas/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

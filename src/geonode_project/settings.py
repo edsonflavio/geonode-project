@@ -20,6 +20,15 @@ PROJECT_NAME = os.getenv("PROJECT_NAME") or os.getenv("COMPOSE_PROJECT_NAME") or
 if not SITEURL.endswith("/"):
     SITEURL = "{}/".format(SITEURL)
 
+# GeoNode defaults both cookies to Secure. On HTTP installations this prevents
+# the browser from returning them, so form POSTs fail with "CSRF cookie not set".
+# Keep Secure cookies when the public SITEURL uses HTTPS.
+_public_scheme = urlparse(SITEURL).scheme.lower()
+if _public_scheme not in ("http", "https"):
+    raise ValueError("SITEURL must start with http:// or https://")
+CSRF_COOKIE_SECURE = _public_scheme == "https"
+SESSION_COOKIE_SECURE = _public_scheme == "https"
+
 SITENAME = os.getenv("SITENAME", PROJECT_NAME)
 
 # Defines the directory that contains the settings file as the LOCAL_ROOT
@@ -56,3 +65,16 @@ LANGUAGES = ast.literal_eval(_LANGUAGES) if _LANGUAGES else None
 PROFILE_LANGUAGE_CHOICES = tuple(
     dict((code.split("-")[0].lower(), label) for code, label in LANGUAGES).items()
 )
+
+# The MGB addon is installed in the shared Django/Celery image.
+if not any(app == "geonode_mgb" or app.startswith("geonode_mgb.") for app in INSTALLED_APPS):
+    INSTALLED_APPS = tuple(INSTALLED_APPS) + ("geonode_mgb.apps.MGBConfig",)
+
+MGB_ENABLED = os.getenv("MGB_ENABLED", str(globals().get("MGB_ENABLED", True))).lower() == "true"
+MGB_STRICT_REQUIRED = os.getenv(
+    "MGB_STRICT_REQUIRED", str(globals().get("MGB_STRICT_REQUIRED", False))
+).lower() == "true"
+MGB_FAIL_FAST = os.getenv("MGB_FAIL_FAST", str(globals().get("MGB_FAIL_FAST", False))).lower() == "true"
+METADATA_FORM_PROFILE = os.getenv(
+    "METADATA_FORM_PROFILE", str(globals().get("METADATA_FORM_PROFILE", "mgb2"))
+).lower()

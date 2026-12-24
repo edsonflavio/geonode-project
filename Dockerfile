@@ -28,6 +28,9 @@ RUN export CPUCOUNT=2 && \
     yes w | pip install --src /usr/src -r requirements.txt &&\
     yes w | pip install -e .
 
+COPY addons/geonode_mgb /opt/geonode_mgb
+RUN pip install --no-cache-dir /opt/geonode_mgb
+
 COPY addons/geonode_pt_br /opt/geonode_pt_br
 RUN SITE_PACKAGES="$(python -c 'import site; print(site.getsitepackages()[0])')" && \
     python /opt/geonode_pt_br/tools/install_overlay.py "$SITE_PACKAGES" --series 5.1.x && \

@@ -1,0 +1,3249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:geonode:metadata:profile:mgb:2.0",
+  "title": "Perfil de Metadados Geoespaciais do Brasil - Perfil MGB 2.0",
+  "description": "Campos do Perfil MGB 2.0 (base: ISO 19115-1:2014) para o editor de metadados do GeoNode. Somente 'properties' é registrado no GeoNode; '$defs' é resolvido pelo carregador.",
+  "x-mgb-profile": {
+    "name": "Perfil MGB 2.0",
+    "version": "2.0",
+    "basedOn": "ISO 19115-1:2014",
+    "publisher": "IBGE / Diretoria de Serviço Geográfico do Exército Brasileiro",
+    "year": 2021,
+    "isbn": "978-65-87201-63-4",
+    "fieldPrefix": "mgb_"
+  },
+  "x-geonode-core-mapping": {
+    "title": {
+      "field": "title",
+      "mgb": "CI_Citation.title",
+      "quadro": "36/2"
+    },
+    "abstract": {
+      "field": "abstract",
+      "mgb": "MD_Identification.abstract",
+      "quadro": "3/3"
+    },
+    "purpose": {
+      "field": "purpose",
+      "mgb": "MD_Identification.purpose",
+      "quadro": "3/4"
+    },
+    "date": {
+      "field": "date",
+      "mgb": "CI_Citation.date > CI_Date.date",
+      "quadro": "41/2"
+    },
+    "date_type": {
+      "field": "date_type",
+      "mgb": "CI_Citation.date > CI_Date.dateType",
+      "quadro": "41/3"
+    },
+    "edition": {
+      "field": "edition",
+      "mgb": "CI_Citation.edition",
+      "quadro": "36/4"
+    },
+    "credit": {
+      "field": "attribution",
+      "mgb": "MD_Identification.credit",
+      "quadro": "3/5"
+    },
+    "keywords": {
+      "field": "keywords",
+      "mgb": "MD_Keywords.keyword",
+      "quadro": "4/2"
+    },
+    "topic_category": {
+      "field": "category",
+      "mgb": "MD_Identification.topicCategory",
+      "quadro": "3/10",
+      "note": "O GeoNode aceita uma categoria; o MGB admite 1..n."
+    },
+    "spatial_representation_type": {
+      "field": "spatial_representation_type",
+      "mgb": "MD_Identification.spatialRepresentationType",
+      "quadro": "3/8"
+    },
+    "extent": {
+      "field": "extent",
+      "mgb": "EX_GeographicBoundingBox",
+      "quadro": "33/4-8"
+    },
+    "temporal_extent_start": {
+      "field": "temporal_extent_start",
+      "mgb": "EX_TemporalExtent.extent.begin",
+      "quadro": "34/2"
+    },
+    "temporal_extent_end": {
+      "field": "temporal_extent_end",
+      "mgb": "EX_TemporalExtent.extent.end",
+      "quadro": "34/2"
+    },
+    "lineage_statement": {
+      "field": "data_quality_statement",
+      "mgb": "LI_Lineage.statement",
+      "quadro": "11/2"
+    }
+  },
+  "$defs": {
+    "cl_association_type": {
+      "type": "string",
+      "title": "Tipo de associação (DS_AssociationTypeCode)",
+      "oneOf": [
+        {
+          "const": "crossReference",
+          "title": "Referência cruzada"
+        },
+        {
+          "const": "largerWorkCitation",
+          "title": "Citação do trabalho principal"
+        },
+        {
+          "const": "partOfSeamlessDatabase",
+          "title": "Parte de base contínua"
+        },
+        {
+          "const": "stereoMate",
+          "title": "Par estereoscópico"
+        },
+        {
+          "const": "isComposedOf",
+          "title": "Composto de"
+        },
+        {
+          "const": "collectiveTitle",
+          "title": "Título coletivo"
+        },
+        {
+          "const": "series",
+          "title": "Série"
+        },
+        {
+          "const": "dependency",
+          "title": "Dependência"
+        },
+        {
+          "const": "revisionOf",
+          "title": "Revisão de"
+        }
+      ]
+    },
+    "cl_classification": {
+      "type": "string",
+      "title": "Classificação (MD_ClassificationCode)",
+      "oneOf": [
+        {
+          "const": "unclassified",
+          "title": "Não classificado"
+        },
+        {
+          "const": "restricted",
+          "title": "Reservado"
+        },
+        {
+          "const": "secret",
+          "title": "Secreto"
+        },
+        {
+          "const": "topSecret",
+          "title": "Ultrassecreto"
+        },
+        {
+          "const": "protected",
+          "title": "Protegido"
+        },
+        {
+          "const": "limitedDistribution",
+          "title": "Distribuição limitada"
+        }
+      ]
+    },
+    "cl_restriction": {
+      "type": "string",
+      "title": "Restrição (MD_RestrictionCode)",
+      "oneOf": [
+        {
+          "const": "copyright",
+          "title": "Direitos autorais"
+        },
+        {
+          "const": "patent",
+          "title": "Patente"
+        },
+        {
+          "const": "patentPending",
+          "title": "Aguardando patente"
+        },
+        {
+          "const": "trademark",
+          "title": "Marca registrada"
+        },
+        {
+          "const": "licence",
+          "title": "Licença"
+        },
+        {
+          "const": "intellectualPropertyRights",
+          "title": "Direitos de propriedade intelectual"
+        },
+        {
+          "const": "restricted",
+          "title": "Restrito"
+        },
+        {
+          "const": "otherRestrictions",
+          "title": "Outras restrições"
+        },
+        {
+          "const": "unrestricted",
+          "title": "Sem restrições"
+        },
+        {
+          "const": "licenceUnrestricted",
+          "title": "Licença não restringida"
+        },
+        {
+          "const": "licenceEndUser",
+          "title": "Licença de usuário final"
+        },
+        {
+          "const": "licenceDistributor",
+          "title": "Licença de distribuição"
+        },
+        {
+          "const": "private",
+          "title": "Privado"
+        },
+        {
+          "const": "confidential",
+          "title": "Confidencial"
+        }
+      ]
+    },
+    "cl_maintenance_frequency": {
+      "type": "string",
+      "title": "Frequência de manutenção (MD_MaintenanceFrequencyCode)",
+      "oneOf": [
+        {
+          "const": "continual",
+          "title": "Contínuo"
+        },
+        {
+          "const": "daily",
+          "title": "Diária"
+        },
+        {
+          "const": "weekly",
+          "title": "Semanal"
+        },
+        {
+          "const": "fortnightly",
+          "title": "Quinzenal"
+        },
+        {
+          "const": "monthly",
+          "title": "Mensal"
+        },
+        {
+          "const": "quarterly",
+          "title": "Trimestral"
+        },
+        {
+          "const": "biannually",
+          "title": "Bianual"
+        },
+        {
+          "const": "annually",
+          "title": "Anual"
+        },
+        {
+          "const": "asNeeded",
+          "title": "Conforme necessidade"
+        },
+        {
+          "const": "irregular",
+          "title": "Irregular"
+        },
+        {
+          "const": "periodic",
+          "title": "Periódica"
+        },
+        {
+          "const": "biennially",
+          "title": "Bienal"
+        },
+        {
+          "const": "quinquenal",
+          "title": "Quinquenal"
+        },
+        {
+          "const": "bimestral",
+          "title": "Bimestral"
+        }
+      ]
+    },
+    "cl_cell_geometry": {
+      "type": "string",
+      "title": "Geometria da célula (MD_CellGeometryCode)",
+      "oneOf": [
+        {
+          "const": "point",
+          "title": "Ponto"
+        },
+        {
+          "const": "area",
+          "title": "Área"
+        },
+        {
+          "const": "voxel",
+          "title": "Voxel"
+        },
+        {
+          "const": "stratum",
+          "title": "Camada"
+        }
+      ]
+    },
+    "cl_dimension_name": {
+      "type": "string",
+      "title": "Nome da dimensão (MD_DimensionNameTypeCode)",
+      "oneOf": [
+        {
+          "const": "row",
+          "title": "Linha"
+        },
+        {
+          "const": "column",
+          "title": "Coluna"
+        },
+        {
+          "const": "vertical",
+          "title": "Vertical"
+        },
+        {
+          "const": "track",
+          "title": "Trajetória"
+        },
+        {
+          "const": "crossTrack",
+          "title": "Perpendicular à trajetória"
+        },
+        {
+          "const": "line",
+          "title": "Linha de varredura"
+        },
+        {
+          "const": "sample",
+          "title": "Amostra"
+        },
+        {
+          "const": "time",
+          "title": "Tempo"
+        }
+      ]
+    },
+    "cl_geometric_object_type": {
+      "type": "string",
+      "title": "Tipo de objeto geométrico (MD_GeometricObjectTypeCode)",
+      "oneOf": [
+        {
+          "const": "complex",
+          "title": "Complexo"
+        },
+        {
+          "const": "composite",
+          "title": "Composto"
+        },
+        {
+          "const": "curve",
+          "title": "Curva"
+        },
+        {
+          "const": "point",
+          "title": "Ponto"
+        },
+        {
+          "const": "solid",
+          "title": "Sólido"
+        },
+        {
+          "const": "surface",
+          "title": "Superfície"
+        }
+      ]
+    },
+    "cl_pixel_orientation": {
+      "type": "string",
+      "title": "Posição da coordenada no pixel (MD_PixelOrientationCode)",
+      "oneOf": [
+        {
+          "const": "center",
+          "title": "Centro"
+        },
+        {
+          "const": "lowerLeft",
+          "title": "Inferior esquerdo"
+        },
+        {
+          "const": "lowerRight",
+          "title": "Inferior direito"
+        },
+        {
+          "const": "upperRight",
+          "title": "Superior direito"
+        },
+        {
+          "const": "upperLeft",
+          "title": "Superior esquerdo"
+        }
+      ]
+    },
+    "cl_topology_level": {
+      "type": "string",
+      "title": "Nível topológico (MD_TopologyLevelCode)",
+      "oneOf": [
+        {
+          "const": "geometryOnly",
+          "title": "Apenas geometria"
+        },
+        {
+          "const": "topology1D",
+          "title": "Topologia 1D"
+        },
+        {
+          "const": "planarGraph",
+          "title": "Grafo plano"
+        },
+        {
+          "const": "fullPlanarGraph",
+          "title": "Grafo plano completo"
+        },
+        {
+          "const": "surfaceGraph",
+          "title": "Grafo de superfície"
+        },
+        {
+          "const": "fullSurfaceGraph",
+          "title": "Grafo de superfície completo"
+        },
+        {
+          "const": "topology3D",
+          "title": "Topologia 3D"
+        },
+        {
+          "const": "fullTopology3D",
+          "title": "Topologia 3D completa"
+        },
+        {
+          "const": "abstract",
+          "title": "Abstrato"
+        }
+      ]
+    },
+    "cl_coverage_content_type": {
+      "type": "string",
+      "title": "Tipo de conteúdo (MD_CoverageContentTypeCode)",
+      "oneOf": [
+        {
+          "const": "image",
+          "title": "Imagem"
+        },
+        {
+          "const": "thematicClassification",
+          "title": "Classificação temática"
+        },
+        {
+          "const": "physicalMeasurement",
+          "title": "Medida física"
+        },
+        {
+          "const": "qualityInformation",
+          "title": "Informação de qualidade"
+        },
+        {
+          "const": "referenceInformation",
+          "title": "Informação de referência"
+        },
+        {
+          "const": "modelResult",
+          "title": "Resultado de modelo"
+        }
+      ]
+    },
+    "cl_imaging_condition": {
+      "type": "string",
+      "title": "Condição da imagem (MD_ImagingConditionCode)",
+      "oneOf": [
+        {
+          "const": "blurredImage",
+          "title": "Imagem embaçada"
+        },
+        {
+          "const": "cloud",
+          "title": "Nublada"
+        },
+        {
+          "const": "degradingObliquity",
+          "title": "Obliquidade degradante"
+        },
+        {
+          "const": "fog",
+          "title": "Neblina"
+        },
+        {
+          "const": "heavySmokeOrDust",
+          "title": "Forte fumaça ou poeira"
+        },
+        {
+          "const": "night",
+          "title": "Noturna"
+        },
+        {
+          "const": "rain",
+          "title": "Chuva"
+        },
+        {
+          "const": "semiDarkness",
+          "title": "Semiescuridão"
+        },
+        {
+          "const": "shadow",
+          "title": "Sombra"
+        },
+        {
+          "const": "snow",
+          "title": "Neve"
+        },
+        {
+          "const": "terrainMasking",
+          "title": "Obstrução de terreno"
+        }
+      ]
+    },
+    "cl_dcp": {
+      "type": "string",
+      "title": "Plataforma de computação distribuída (DCPList)",
+      "oneOf": [
+        {
+          "const": "XML",
+          "title": "XML"
+        },
+        {
+          "const": "CORBA",
+          "title": "CORBA"
+        },
+        {
+          "const": "JAVA",
+          "title": "JAVA"
+        },
+        {
+          "const": "COM",
+          "title": "COM"
+        },
+        {
+          "const": "SQL",
+          "title": "SQL"
+        },
+        {
+          "const": "SOAP",
+          "title": "SOAP"
+        },
+        {
+          "const": "Z3950",
+          "title": "Z3950"
+        },
+        {
+          "const": "HTTP",
+          "title": "HTTP"
+        },
+        {
+          "const": "FTP",
+          "title": "FTP"
+        },
+        {
+          "const": "WebServices",
+          "title": "Serviços web"
+        }
+      ]
+    },
+    "cl_coupling_type": {
+      "type": "string",
+      "title": "Tipo de acoplamento (SV_CouplingType)",
+      "oneOf": [
+        {
+          "const": "loose",
+          "title": "Fraco"
+        },
+        {
+          "const": "mixed",
+          "title": "Misto"
+        },
+        {
+          "const": "tight",
+          "title": "Forte"
+        }
+      ]
+    },
+    "cl_date_type": {
+      "type": "string",
+      "title": "Tipo da data (CI_DateTypeCode)",
+      "oneOf": [
+        {
+          "const": "creation",
+          "title": "Criação"
+        },
+        {
+          "const": "publication",
+          "title": "Publicação"
+        },
+        {
+          "const": "revision",
+          "title": "Revisão"
+        },
+        {
+          "const": "expiry",
+          "title": "Expiração"
+        },
+        {
+          "const": "nextUpdate",
+          "title": "Próxima atualização"
+        },
+        {
+          "const": "unavailable",
+          "title": "Não disponível"
+        },
+        {
+          "const": "deprecated",
+          "title": "Descontinuado"
+        },
+        {
+          "const": "distribution",
+          "title": "Distribuição"
+        }
+      ]
+    },
+    "cl_online_function": {
+      "type": "string",
+      "title": "Função do recurso online (CI_OnLineFunctionCode)",
+      "oneOf": [
+        {
+          "const": "download",
+          "title": "Download"
+        },
+        {
+          "const": "information",
+          "title": "Informação"
+        },
+        {
+          "const": "offlineAccess",
+          "title": "Acesso offline"
+        },
+        {
+          "const": "order",
+          "title": "Pedido"
+        },
+        {
+          "const": "search",
+          "title": "Busca"
+        },
+        {
+          "const": "completeMetadata",
+          "title": "Metadados"
+        },
+        {
+          "const": "browseGraphic",
+          "title": "Representação gráfica"
+        },
+        {
+          "const": "upload",
+          "title": "Upload"
+        },
+        {
+          "const": "browsing",
+          "title": "Navegação"
+        },
+        {
+          "const": "fileAccess",
+          "title": "Acesso a arquivos"
+        }
+      ]
+    },
+    "cl_role": {
+      "type": "string",
+      "title": "Papel desempenhado (CI_RoleCode)",
+      "oneOf": [
+        {
+          "const": "resourceProvider",
+          "title": "Provedor"
+        },
+        {
+          "const": "custodian",
+          "title": "Detentor"
+        },
+        {
+          "const": "owner",
+          "title": "Proprietário"
+        },
+        {
+          "const": "distributor",
+          "title": "Distribuidor"
+        },
+        {
+          "const": "originator",
+          "title": "Criador"
+        },
+        {
+          "const": "pointOfContact",
+          "title": "Contato"
+        },
+        {
+          "const": "processor",
+          "title": "Processador"
+        },
+        {
+          "const": "publisher",
+          "title": "Editor"
+        },
+        {
+          "const": "author",
+          "title": "Autor"
+        },
+        {
+          "const": "sponsor",
+          "title": "Patrocinador"
+        },
+        {
+          "const": "coAuthor",
+          "title": "Coautor"
+        },
+        {
+          "const": "collaborator",
+          "title": "Colaborador"
+        },
+        {
+          "const": "editor",
+          "title": "Revisor"
+        },
+        {
+          "const": "rightsHolder",
+          "title": "Detentor dos direitos"
+        },
+        {
+          "const": "contributor",
+          "title": "Contribuidor"
+        },
+        {
+          "const": "funder",
+          "title": "Financiador"
+        }
+      ]
+    },
+    "cl_uf": {
+      "type": "string",
+      "title": "Unidade da Federação (CI_UFCode)",
+      "oneOf": [
+        {
+          "const": "AC",
+          "title": "Acre"
+        },
+        {
+          "const": "AL",
+          "title": "Alagoas"
+        },
+        {
+          "const": "AM",
+          "title": "Amazonas"
+        },
+        {
+          "const": "AP",
+          "title": "Amapá"
+        },
+        {
+          "const": "BA",
+          "title": "Bahia"
+        },
+        {
+          "const": "CE",
+          "title": "Ceará"
+        },
+        {
+          "const": "DF",
+          "title": "Distrito Federal"
+        },
+        {
+          "const": "ES",
+          "title": "Espírito Santo"
+        },
+        {
+          "const": "GO",
+          "title": "Goiás"
+        },
+        {
+          "const": "MA",
+          "title": "Maranhão"
+        },
+        {
+          "const": "MG",
+          "title": "Minas Gerais"
+        },
+        {
+          "const": "MS",
+          "title": "Mato Grosso do Sul"
+        },
+        {
+          "const": "MT",
+          "title": "Mato Grosso"
+        },
+        {
+          "const": "PA",
+          "title": "Pará"
+        },
+        {
+          "const": "PB",
+          "title": "Paraíba"
+        },
+        {
+          "const": "PE",
+          "title": "Pernambuco"
+        },
+        {
+          "const": "PI",
+          "title": "Piauí"
+        },
+        {
+          "const": "PR",
+          "title": "Paraná"
+        },
+        {
+          "const": "RJ",
+          "title": "Rio de Janeiro"
+        },
+        {
+          "const": "RN",
+          "title": "Rio Grande do Norte"
+        },
+        {
+          "const": "RO",
+          "title": "Rondônia"
+        },
+        {
+          "const": "RR",
+          "title": "Roraima"
+        },
+        {
+          "const": "RS",
+          "title": "Rio Grande do Sul"
+        },
+        {
+          "const": "SC",
+          "title": "Santa Catarina"
+        },
+        {
+          "const": "SE",
+          "title": "Sergipe"
+        },
+        {
+          "const": "SP",
+          "title": "São Paulo"
+        },
+        {
+          "const": "TO",
+          "title": "Tocantins"
+        }
+      ]
+    },
+    "cl_progress": {
+      "type": "string",
+      "title": "Status do recurso (MD_ProgressCode)",
+      "oneOf": [
+        {
+          "const": "completed",
+          "title": "Concluído"
+        },
+        {
+          "const": "historicalArchive",
+          "title": "Arquivo histórico"
+        },
+        {
+          "const": "obsolete",
+          "title": "Obsoleto"
+        },
+        {
+          "const": "onGoing",
+          "title": "Em andamento"
+        },
+        {
+          "const": "planned",
+          "title": "Planejado"
+        },
+        {
+          "const": "required",
+          "title": "Requerido"
+        },
+        {
+          "const": "underDevelopment",
+          "title": "Em desenvolvimento"
+        },
+        {
+          "const": "superseded",
+          "title": "Substituído"
+        }
+      ]
+    },
+    "cl_scope": {
+      "type": "string",
+      "title": "Escopo (MD_ScopeCode)",
+      "oneOf": [
+        {
+          "const": "attribute",
+          "title": "Atributo"
+        },
+        {
+          "const": "attributeType",
+          "title": "Tipo de atributo"
+        },
+        {
+          "const": "collectionHardware",
+          "title": "Coleção de hardware"
+        },
+        {
+          "const": "dataset",
+          "title": "Conjunto de dados"
+        },
+        {
+          "const": "series",
+          "title": "Série"
+        },
+        {
+          "const": "nonGeographicDataset",
+          "title": "Conjunto de dados não geográfico"
+        },
+        {
+          "const": "feature",
+          "title": "Feição"
+        },
+        {
+          "const": "featureType",
+          "title": "Tipo de feição"
+        },
+        {
+          "const": "propertyType",
+          "title": "Tipo de propriedade"
+        },
+        {
+          "const": "fieldSession",
+          "title": "Sessão de campo"
+        },
+        {
+          "const": "software",
+          "title": "Software"
+        },
+        {
+          "const": "service",
+          "title": "Serviço"
+        },
+        {
+          "const": "model",
+          "title": "Modelo"
+        },
+        {
+          "const": "tile",
+          "title": "Tile"
+        },
+        {
+          "const": "metadata",
+          "title": "Metadados"
+        },
+        {
+          "const": "initiative",
+          "title": "Iniciativa"
+        },
+        {
+          "const": "sample",
+          "title": "Amostra"
+        },
+        {
+          "const": "document",
+          "title": "Documento"
+        },
+        {
+          "const": "repository",
+          "title": "Repositório"
+        },
+        {
+          "const": "collection",
+          "title": "Coleção"
+        },
+        {
+          "const": "application",
+          "title": "Aplicação"
+        }
+      ]
+    },
+    "cl_evaluation_method_type": {
+      "type": "string",
+      "title": "Tipo do método de avaliação (DQ_EvaluationMethodTypeCode)",
+      "oneOf": [
+        {
+          "const": "directInternal",
+          "title": "Direto interno"
+        },
+        {
+          "const": "directExternal",
+          "title": "Direto externo"
+        },
+        {
+          "const": "indirect",
+          "title": "Indireto"
+        }
+      ]
+    },
+    "date_time": {
+      "type": "string",
+      "title": "Data/hora",
+      "description": "Selecione a data no calendário. A API também aceita datas ISO 8601 parciais (AAAA ou AAAA-MM).",
+      "format": "date-time",
+      "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)?)?)?)?$"
+    },
+    "language_code": {
+      "type": "string",
+      "title": "Idioma (ISO 639-2)",
+      "description": "Código de três letras da ISO 639-2.",
+      "pattern": "^[a-z]{3}$",
+      "default": "por",
+      "examples": [
+        "por",
+        "eng",
+        "spa",
+        "fra",
+        "deu",
+        "ita",
+        "chi"
+      ]
+    },
+    "country_code": {
+      "type": "string",
+      "title": "País (ISO 3166-1 alfa-3)",
+      "description": "Código de três letras da ISO 3166-1.",
+      "pattern": "^[A-Z]{3}$",
+      "default": "BRA",
+      "examples": [
+        "BRA",
+        "USA",
+        "CHN",
+        "GBR",
+        "ARG",
+        "URY",
+        "PRY",
+        "DEU"
+      ]
+    },
+    "charset_code": {
+      "type": "string",
+      "title": "Código de caracteres (IANA)",
+      "description": "Valor registrado na IANA.",
+      "default": "UTF-8",
+      "examples": [
+        "UTF-8",
+        "ISO-8859-1",
+        "US-ASCII",
+        "Windows-1252",
+        "ISO-8859-14"
+      ]
+    },
+    "uom": {
+      "type": "string",
+      "title": "Unidade de medida (UCUM)",
+      "description": "Símbolo da especificação UCUM.",
+      "minLength": 1,
+      "examples": [
+        "m",
+        "km",
+        "s",
+        "kg",
+        "rad",
+        "deg",
+        "°C"
+      ]
+    },
+    "measure": {
+      "type": "object",
+      "title": "Medida",
+      "properties": {
+        "value": {
+          "type": "number",
+          "title": "Valor"
+        },
+        "uom": {
+          "$ref": "#/$defs/uom"
+        }
+      },
+      "description": "Valor real e sua unidade de medida (gco:Measure/Distance/Angle).",
+      "required": [
+        "value",
+        "uom"
+      ]
+    },
+    "time_primitive": {
+      "type": "object",
+      "title": "Período ou instante",
+      "properties": {
+        "instant": {
+          "$ref": "#/$defs/date_time",
+          "title": "Instante"
+        },
+        "begin": {
+          "$ref": "#/$defs/date_time",
+          "title": "Início"
+        },
+        "end": {
+          "$ref": "#/$defs/date_time",
+          "title": "Fim"
+        }
+      },
+      "description": "Informe um instante OU um período (início e fim).",
+      "anyOf": [
+        {
+          "required": [
+            "instant"
+          ]
+        },
+        {
+          "required": [
+            "begin",
+            "end"
+          ]
+        }
+      ]
+    },
+    "identifier": {
+      "type": "object",
+      "title": "Identificador",
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Código",
+          "description": "Valor alfanumérico que identifica a instância no namespace.",
+          "minLength": 1
+        },
+        "codeSpace": {
+          "type": "string",
+          "title": "Espaço de nomes",
+          "description": "Ex.: EPSG."
+        },
+        "description": {
+          "type": "string",
+          "title": "Descrição",
+          "description": "Ex.: WGS-84 para EPSG:4326."
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    "online_resource": {
+      "type": "object",
+      "title": "Recurso online",
+      "properties": {
+        "linkage": {
+          "type": "string",
+          "title": "Link",
+          "description": "URL do recurso. Ex.: http://www.inde.gov.br",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "title": "Nome"
+        },
+        "function": {
+          "$ref": "#/$defs/cl_online_function",
+          "title": "Função"
+        }
+      },
+      "required": [
+        "linkage"
+      ]
+    },
+    "ci_date": {
+      "type": "object",
+      "title": "Data",
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date_time",
+          "title": "Valor da data"
+        },
+        "dateType": {
+          "$ref": "#/$defs/cl_date_type",
+          "title": "Tipo da data"
+        }
+      },
+      "required": [
+        "date",
+        "dateType"
+      ]
+    },
+    "address": {
+      "type": "object",
+      "title": "Endereço",
+      "properties": {
+        "deliveryPoint": {
+          "type": "array",
+          "title": "Ponto de entrega",
+          "items": {
+            "type": "string",
+            "title": "Ponto de entrega"
+          },
+          "description": "Ex.: Av. Franklin Roosevelt, 166"
+        },
+        "city": {
+          "type": "string",
+          "title": "Cidade"
+        },
+        "administrativeArea": {
+          "$ref": "#/$defs/cl_uf",
+          "title": "UF",
+          "description": "Apenas para endereços no Brasil."
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Código postal (CEP)"
+        },
+        "country": {
+          "type": "string",
+          "title": "País"
+        },
+        "electronicMailAddress": {
+          "type": "array",
+          "title": "Endereços de e-mail",
+          "items": {
+            "type": "string",
+            "title": "E-mail",
+            "format": "email"
+          }
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "title": "Contato",
+      "properties": {
+        "phone": {
+          "type": "array",
+          "title": "Telefones",
+          "items": {
+            "type": "string",
+            "title": "Telefone"
+          },
+          "description": "Números de telefone (CI_Telephone.number)."
+        },
+        "address": {
+          "type": "array",
+          "title": "Endereços",
+          "items": {
+            "$ref": "#/$defs/address"
+          }
+        },
+        "onlineResource": {
+          "type": "array",
+          "title": "Páginas web",
+          "items": {
+            "$ref": "#/$defs/online_resource"
+          }
+        }
+      }
+    },
+    "party": {
+      "type": "object",
+      "title": "Responsável",
+      "properties": {
+        "partyType": {
+          "type": "string",
+          "title": "Tipo",
+          "oneOf": [
+            {
+              "const": "organisation",
+              "title": "Organização"
+            },
+            {
+              "const": "individual",
+              "title": "Indivíduo"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "title": "Nome",
+          "minLength": 1
+        },
+        "contactInfo": {
+          "type": "array",
+          "title": "Informação de contato",
+          "items": {
+            "$ref": "#/$defs/contact"
+          }
+        }
+      },
+      "required": [
+        "partyType",
+        "name"
+      ]
+    },
+    "responsibility": {
+      "type": "object",
+      "title": "Responsabilidade",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/cl_role",
+          "title": "Papel desempenhado"
+        },
+        "party": {
+          "type": "array",
+          "title": "Responsáveis",
+          "items": {
+            "$ref": "#/$defs/party"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "role",
+        "party"
+      ]
+    },
+    "citation": {
+      "type": "object",
+      "title": "Citação",
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Título",
+          "minLength": 1
+        },
+        "date": {
+          "type": "array",
+          "title": "Datas",
+          "items": {
+            "$ref": "#/$defs/ci_date"
+          }
+        },
+        "edition": {
+          "type": "string",
+          "title": "Edição"
+        },
+        "identifier": {
+          "type": "array",
+          "title": "Identificadores",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "citedResponsibleParty": {
+          "type": "array",
+          "title": "Partes responsáveis citadas",
+          "items": {
+            "$ref": "#/$defs/responsibility"
+          }
+        },
+        "series": {
+          "type": "object",
+          "title": "Série",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Nome da série",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "ISBN": {
+          "type": "string",
+          "title": "ISBN"
+        },
+        "ISSN": {
+          "type": "string",
+          "title": "ISSN"
+        },
+        "onlineResource": {
+          "type": "array",
+          "title": "Recursos online",
+          "items": {
+            "$ref": "#/$defs/online_resource"
+          }
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "geographic_element": {
+      "type": "object",
+      "title": "Elemento geográfico",
+      "properties": {
+        "elementType": {
+          "type": "string",
+          "title": "Tipo",
+          "oneOf": [
+            {
+              "const": "boundingBox",
+              "title": "Retângulo envolvente"
+            },
+            {
+              "const": "boundingPolygon",
+              "title": "Polígono envolvente"
+            },
+            {
+              "const": "geographicDescription",
+              "title": "Descrição geográfica"
+            }
+          ]
+        },
+        "westBoundLongitude": {
+          "type": "number",
+          "title": "Longitude oeste",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "eastBoundLongitude": {
+          "type": "number",
+          "title": "Longitude leste",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "southBoundLatitude": {
+          "type": "number",
+          "title": "Latitude sul",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "northBoundLatitude": {
+          "type": "number",
+          "title": "Latitude norte",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "polygon": {
+          "type": "string",
+          "title": "Polígono (WKT ou GML)",
+          "description": "Geometria (ponto, linha ou polígono)."
+        },
+        "geographicIdentifier": {
+          "$ref": "#/$defs/identifier",
+          "title": "Identificador geográfico"
+        }
+      },
+      "required": [
+        "elementType"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "const": "boundingBox"
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "westBoundLongitude",
+              "eastBoundLongitude",
+              "southBoundLatitude",
+              "northBoundLatitude"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "const": "boundingPolygon"
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "polygon"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "const": "geographicDescription"
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "geographicIdentifier"
+            ]
+          }
+        }
+      ]
+    },
+    "vertical_extent": {
+      "type": "object",
+      "title": "Extensão vertical",
+      "properties": {
+        "minimumValue": {
+          "type": "number",
+          "title": "Valor mínimo"
+        },
+        "maximumValue": {
+          "type": "number",
+          "title": "Valor máximo"
+        },
+        "verticalCRSId": {
+          "$ref": "#/$defs/identifier",
+          "title": "Datum vertical"
+        }
+      },
+      "required": [
+        "minimumValue",
+        "maximumValue",
+        "verticalCRSId"
+      ]
+    },
+    "temporal_element": {
+      "type": "object",
+      "title": "Elemento temporal",
+      "properties": {
+        "extent": {
+          "$ref": "#/$defs/time_primitive",
+          "title": "Extensão"
+        },
+        "verticalExtent": {
+          "$ref": "#/$defs/vertical_extent"
+        },
+        "spatialExtent": {
+          "type": "array",
+          "title": "Extensão espacial (espaço-temporal)",
+          "items": {
+            "$ref": "#/$defs/geographic_element"
+          }
+        }
+      },
+      "required": [
+        "extent"
+      ]
+    },
+    "extent": {
+      "type": "object",
+      "title": "Extensão",
+      "properties": {
+        "description": {
+          "type": "string",
+          "title": "Descrição"
+        },
+        "geographicElement": {
+          "type": "array",
+          "title": "Elementos geográficos",
+          "items": {
+            "$ref": "#/$defs/geographic_element"
+          }
+        },
+        "temporalElement": {
+          "type": "array",
+          "title": "Elementos temporais",
+          "items": {
+            "$ref": "#/$defs/temporal_element"
+          }
+        },
+        "verticalElement": {
+          "type": "array",
+          "title": "Elementos verticais",
+          "items": {
+            "$ref": "#/$defs/vertical_extent"
+          }
+        }
+      },
+      "description": "Pelo menos um dos quatro elementos deve estar presente.",
+      "anyOf": [
+        {
+          "required": [
+            "description"
+          ]
+        },
+        {
+          "required": [
+            "geographicElement"
+          ]
+        },
+        {
+          "required": [
+            "temporalElement"
+          ]
+        },
+        {
+          "required": [
+            "verticalElement"
+          ]
+        }
+      ]
+    },
+    "scope_description": {
+      "type": "object",
+      "title": "Descrição do escopo",
+      "properties": {
+        "attributes": {
+          "type": "string",
+          "title": "Atributos"
+        },
+        "features": {
+          "type": "string",
+          "title": "Feições"
+        },
+        "featureInstances": {
+          "type": "string",
+          "title": "Instâncias de feição"
+        },
+        "attributeInstances": {
+          "type": "string",
+          "title": "Instâncias de atributo"
+        },
+        "dataset": {
+          "type": "string",
+          "title": "Conjunto de dados"
+        },
+        "other": {
+          "type": "string",
+          "title": "Outra"
+        }
+      },
+      "description": "Selecione exatamente uma das seis opções.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "scope": {
+      "type": "object",
+      "title": "Escopo",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/cl_scope",
+          "title": "Nível do escopo"
+        },
+        "extent": {
+          "type": "array",
+          "title": "Extensões",
+          "items": {
+            "$ref": "#/$defs/extent"
+          }
+        },
+        "levelDescription": {
+          "type": "array",
+          "title": "Descrição do nível",
+          "items": {
+            "$ref": "#/$defs/scope_description"
+          }
+        }
+      },
+      "required": [
+        "level"
+      ]
+    },
+    "resolution": {
+      "type": "object",
+      "title": "Resolução espacial",
+      "properties": {
+        "equivalentScale": {
+          "type": "object",
+          "title": "Escala equivalente impressa",
+          "properties": {
+            "denominator": {
+              "type": "integer",
+              "title": "Denominador",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "denominator"
+          ]
+        },
+        "distance": {
+          "$ref": "#/$defs/measure",
+          "title": "Resolução planimétrica"
+        },
+        "vertical": {
+          "$ref": "#/$defs/measure",
+          "title": "Resolução altimétrica"
+        },
+        "angularDistance": {
+          "$ref": "#/$defs/measure",
+          "title": "Resolução angular"
+        }
+      },
+      "description": "Escolha um dos elementos.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "constraints": {
+      "type": "object",
+      "title": "Restrições",
+      "properties": {
+        "constraintType": {
+          "type": "string",
+          "title": "Tipo de restrição",
+          "oneOf": [
+            {
+              "const": "general",
+              "title": "Geral"
+            },
+            {
+              "const": "legal",
+              "title": "Restrições legais"
+            },
+            {
+              "const": "security",
+              "title": "Restrições de segurança"
+            }
+          ]
+        },
+        "useLimitation": {
+          "type": "array",
+          "title": "Limitações de uso",
+          "items": {
+            "type": "string",
+            "title": "Limitação de uso"
+          }
+        },
+        "reference": {
+          "type": "array",
+          "title": "Referências",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "accessConstraints": {
+          "type": "array",
+          "title": "Restrições de acesso",
+          "items": {
+            "$ref": "#/$defs/cl_restriction"
+          }
+        },
+        "useConstraints": {
+          "type": "array",
+          "title": "Restrições de uso",
+          "items": {
+            "$ref": "#/$defs/cl_restriction"
+          }
+        },
+        "classification": {
+          "$ref": "#/$defs/cl_classification",
+          "title": "Classificação",
+          "description": "Regida pela Lei de Acesso à Informação (Lei 12.527/2011)."
+        }
+      },
+      "required": [
+        "constraintType"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "constraintType": {
+                "const": "legal"
+              }
+            },
+            "required": [
+              "constraintType"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "accessConstraints"
+                ]
+              },
+              {
+                "required": [
+                  "useConstraints"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "constraintType": {
+                "const": "security"
+              }
+            },
+            "required": [
+              "constraintType"
+            ]
+          },
+          "then": {
+            "required": [
+              "classification"
+            ]
+          }
+        }
+      ]
+    },
+    "maintenance": {
+      "type": "object",
+      "title": "Manutenção",
+      "properties": {
+        "maintenanceAndUpdateFrequency": {
+          "$ref": "#/$defs/cl_maintenance_frequency",
+          "title": "Frequência de manutenção"
+        },
+        "maintenanceDate": {
+          "type": "array",
+          "title": "Datas de manutenção",
+          "items": {
+            "$ref": "#/$defs/ci_date"
+          }
+        },
+        "maintenanceScope": {
+          "type": "array",
+          "title": "Escopo da manutenção",
+          "items": {
+            "$ref": "#/$defs/scope"
+          }
+        }
+      },
+      "required": [
+        "maintenanceAndUpdateFrequency"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "title": "Uso específico",
+      "properties": {
+        "specificUsage": {
+          "type": "string",
+          "title": "Uso específico",
+          "minLength": 1
+        },
+        "additionalDocumentation": {
+          "type": "array",
+          "title": "Documentação adicional",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        }
+      },
+      "required": [
+        "specificUsage"
+      ]
+    },
+    "associated_resource": {
+      "type": "object",
+      "title": "Recurso associado",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/citation",
+          "title": "Nome (citação)"
+        },
+        "associationType": {
+          "$ref": "#/$defs/cl_association_type",
+          "title": "Tipo de associação"
+        }
+      },
+      "required": [
+        "name",
+        "associationType"
+      ]
+    },
+    "browse_graphic": {
+      "type": "object",
+      "title": "Pré-visualização gráfica",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "title": "Nome do arquivo",
+          "minLength": 1
+        },
+        "linkage": {
+          "type": "array",
+          "title": "Links",
+          "items": {
+            "$ref": "#/$defs/online_resource"
+          }
+        }
+      },
+      "required": [
+        "fileName"
+      ]
+    },
+    "locale": {
+      "type": "object",
+      "title": "Localidade",
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/language_code",
+          "title": "Idioma"
+        },
+        "country": {
+          "$ref": "#/$defs/country_code",
+          "title": "País"
+        },
+        "characterEncoding": {
+          "$ref": "#/$defs/charset_code",
+          "title": "Código de caracteres"
+        }
+      },
+      "required": [
+        "language",
+        "characterEncoding"
+      ]
+    },
+    "spatial_representation": {
+      "type": "object",
+      "title": "Representação espacial",
+      "properties": {
+        "representationKind": {
+          "type": "string",
+          "title": "Tipo",
+          "oneOf": [
+            {
+              "const": "grid",
+              "title": "Matricial"
+            },
+            {
+              "const": "georectified",
+              "title": "Matricial georretificada"
+            },
+            {
+              "const": "vector",
+              "title": "Vetorial"
+            }
+          ]
+        },
+        "numberOfDimensions": {
+          "type": "integer",
+          "title": "Número de dimensões",
+          "minimum": 0
+        },
+        "axisDimensionProperties": {
+          "type": "array",
+          "title": "Propriedades dos eixos",
+          "items": {
+            "type": "object",
+            "title": "Propriedades do eixo",
+            "properties": {
+              "dimensionName": {
+                "$ref": "#/$defs/cl_dimension_name",
+                "title": "Nome da dimensão"
+              },
+              "dimensionSize": {
+                "type": "integer",
+                "title": "Tamanho da dimensão",
+                "minimum": 0
+              },
+              "resolution": {
+                "$ref": "#/$defs/measure",
+                "title": "Resolução"
+              }
+            },
+            "required": [
+              "dimensionName",
+              "dimensionSize"
+            ]
+          },
+          "minItems": 1
+        },
+        "cellGeometry": {
+          "$ref": "#/$defs/cl_cell_geometry",
+          "title": "Geometria da célula"
+        },
+        "transformationParameterAvailability": {
+          "type": "boolean",
+          "title": "Parâmetros de transformação disponíveis"
+        },
+        "checkPointAvailability": {
+          "type": "boolean",
+          "title": "Pontos de controle disponíveis"
+        },
+        "checkPointDescription": {
+          "type": "string",
+          "title": "Descrição dos pontos de controle"
+        },
+        "pointInPixel": {
+          "$ref": "#/$defs/cl_pixel_orientation",
+          "title": "Posição da coordenada no pixel"
+        },
+        "topologyLevel": {
+          "$ref": "#/$defs/cl_topology_level",
+          "title": "Nível topológico"
+        },
+        "geometricObjects": {
+          "type": "array",
+          "title": "Objetos geométricos",
+          "items": {
+            "type": "object",
+            "title": "Objetos geométricos",
+            "properties": {
+              "geometricObjectType": {
+                "$ref": "#/$defs/cl_geometric_object_type",
+                "title": "Tipo de objeto geométrico"
+              },
+              "geometricObjectCount": {
+                "type": "integer",
+                "title": "Contagem de objetos",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "geometricObjectType"
+            ]
+          }
+        }
+      },
+      "required": [
+        "representationKind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "representationKind": {
+                "const": "grid"
+              }
+            },
+            "required": [
+              "representationKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "numberOfDimensions",
+              "axisDimensionProperties",
+              "cellGeometry",
+              "transformationParameterAvailability"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "representationKind": {
+                "const": "georectified"
+              }
+            },
+            "required": [
+              "representationKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "numberOfDimensions",
+              "axisDimensionProperties",
+              "cellGeometry",
+              "transformationParameterAvailability",
+              "checkPointAvailability",
+              "pointInPixel"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "checkPointAvailability": {
+                "const": true
+              }
+            },
+            "required": [
+              "checkPointAvailability"
+            ]
+          },
+          "then": {
+            "required": [
+              "checkPointDescription"
+            ]
+          }
+        }
+      ]
+    },
+    "content_info": {
+      "type": "object",
+      "title": "Conteúdo",
+      "properties": {
+        "contentKind": {
+          "type": "string",
+          "title": "Tipo de conteúdo",
+          "oneOf": [
+            {
+              "const": "featureCatalogue",
+              "title": "Catálogo de feições (vetorial)"
+            },
+            {
+              "const": "coverage",
+              "title": "Dados matriciais"
+            },
+            {
+              "const": "image",
+              "title": "Imagem"
+            }
+          ]
+        },
+        "featureTypes": {
+          "type": "array",
+          "title": "Classes presentes",
+          "items": {
+            "type": "object",
+            "title": "Classe presente",
+            "properties": {
+              "featureTypeName": {
+                "type": "string",
+                "title": "Nome da classe",
+                "minLength": 1
+              },
+              "featureInstanceCount": {
+                "type": "integer",
+                "title": "Contagem de objetos",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "featureTypeName"
+            ]
+          }
+        },
+        "featureCatalogueCitation": {
+          "type": "array",
+          "title": "Citação do catálogo de feições",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "attributeDescription": {
+          "type": "string",
+          "title": "Descrição do atributo"
+        },
+        "attributeGroups": {
+          "type": "array",
+          "title": "Grupos de atributos",
+          "items": {
+            "type": "object",
+            "title": "Grupo de atributos",
+            "properties": {
+              "contentType": {
+                "type": "array",
+                "title": "Tipo de conteúdo",
+                "items": {
+                  "$ref": "#/$defs/cl_coverage_content_type"
+                },
+                "minItems": 1
+              },
+              "attributes": {
+                "type": "array",
+                "title": "Bandas",
+                "items": {
+                  "type": "object",
+                  "title": "Banda/atributo",
+                  "properties": {
+                    "name": {
+                      "type": "array",
+                      "title": "Nome",
+                      "items": {
+                        "$ref": "#/$defs/identifier"
+                      }
+                    },
+                    "isBand": {
+                      "type": "boolean",
+                      "title": "É uma banda (MD_Band)"
+                    },
+                    "maxValue": {
+                      "type": "number",
+                      "title": "Valor máximo"
+                    },
+                    "minValue": {
+                      "type": "number",
+                      "title": "Valor mínimo"
+                    },
+                    "units": {
+                      "$ref": "#/$defs/uom",
+                      "title": "Unidade"
+                    },
+                    "bitsPerValue": {
+                      "type": "integer",
+                      "title": "Bits por pixel"
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "contentType",
+              "attributes"
+            ]
+          }
+        },
+        "illuminationElevationAngle": {
+          "type": "number",
+          "title": "Ângulo de elevação de iluminação",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "illuminationAzimuthAngle": {
+          "type": "number",
+          "title": "Azimute de iluminação",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "imagingCondition": {
+          "$ref": "#/$defs/cl_imaging_condition",
+          "title": "Condição da imagem"
+        },
+        "cloudCoverPercentage": {
+          "type": "number",
+          "title": "Cobertura de nuvens (%)",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "contentKind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "contentKind": {
+                "const": "featureCatalogue"
+              }
+            },
+            "required": [
+              "contentKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "featureCatalogueCitation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "contentKind": {
+                "const": "coverage"
+              }
+            },
+            "required": [
+              "contentKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "attributeDescription"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "contentKind": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "contentKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "attributeDescription"
+            ]
+          }
+        }
+      ]
+    },
+    "distribution": {
+      "type": "object",
+      "title": "Distribuição",
+      "properties": {
+        "description": {
+          "type": "string",
+          "title": "Descrição"
+        },
+        "distributionFormat": {
+          "type": "array",
+          "title": "Formatos de distribuição",
+          "items": {
+            "type": "object",
+            "title": "Formato",
+            "properties": {
+              "formatSpecificationCitation": {
+                "$ref": "#/$defs/citation",
+                "title": "Citação da especificação do formato"
+              }
+            },
+            "required": [
+              "formatSpecificationCitation"
+            ]
+          },
+          "minItems": 1
+        },
+        "distributor": {
+          "type": "array",
+          "title": "Distribuidores",
+          "items": {
+            "type": "object",
+            "title": "Distribuidor",
+            "properties": {
+              "distributorContact": {
+                "$ref": "#/$defs/responsibility",
+                "title": "Contato do distribuidor"
+              }
+            },
+            "required": [
+              "distributorContact"
+            ]
+          }
+        },
+        "transferOptions": {
+          "type": "array",
+          "title": "Opções de transferência",
+          "items": {
+            "type": "object",
+            "title": "Opção de transferência",
+            "properties": {
+              "transferSize": {
+                "type": "number",
+                "title": "Tamanho da transferência (MB)",
+                "exclusiveMinimum": 0
+              },
+              "onLine": {
+                "type": "array",
+                "title": "Fontes online",
+                "items": {
+                  "$ref": "#/$defs/online_resource"
+                }
+              },
+              "offLine": {
+                "type": "array",
+                "title": "Mídias offline",
+                "items": {
+                  "type": "object",
+                  "title": "Mídia offline",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/citation",
+                      "title": "Nome da mídia"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "distributionFormat"
+      ]
+    },
+    "lineage_source": {
+      "type": "object",
+      "title": "Insumo",
+      "properties": {
+        "sourceCitation": {
+          "$ref": "#/$defs/citation",
+          "title": "Citação do insumo"
+        }
+      },
+      "description": "Em LI_Source, 'sourceStep' é omitido; descreva a etapa em processStep.",
+      "required": [
+        "sourceCitation"
+      ]
+    },
+    "lineage": {
+      "type": "object",
+      "title": "Linhagem",
+      "properties": {
+        "statement": {
+          "type": "string",
+          "title": "Declaração",
+          "description": "Prefira o campo nativo de declaração de qualidade/linhagem do GeoNode."
+        },
+        "scope": {
+          "$ref": "#/$defs/scope",
+          "title": "Escopo"
+        },
+        "source": {
+          "type": "array",
+          "title": "Insumos",
+          "items": {
+            "$ref": "#/$defs/lineage_source"
+          }
+        },
+        "processStep": {
+          "type": "array",
+          "title": "Etapas de produção",
+          "items": {
+            "type": "object",
+            "title": "Etapa de produção",
+            "properties": {
+              "description": {
+                "type": "string",
+                "title": "Descrição",
+                "minLength": 1
+              },
+              "stepDateTime": {
+                "$ref": "#/$defs/time_primitive",
+                "title": "Data/hora da etapa"
+              },
+              "processor": {
+                "type": "array",
+                "title": "Executores",
+                "items": {
+                  "$ref": "#/$defs/responsibility"
+                }
+              },
+              "reference": {
+                "type": "array",
+                "title": "Referências",
+                "items": {
+                  "$ref": "#/$defs/citation"
+                }
+              },
+              "source": {
+                "type": "array",
+                "title": "Insumos da etapa",
+                "items": {
+                  "$ref": "#/$defs/lineage_source"
+                }
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        }
+      },
+      "description": "Pelo menos um entre declaração, insumo e etapa de produção.",
+      "anyOf": [
+        {
+          "required": [
+            "statement"
+          ]
+        },
+        {
+          "required": [
+            "source"
+          ]
+        },
+        {
+          "required": [
+            "processStep"
+          ]
+        }
+      ]
+    },
+    "quality_result": {
+      "type": "object",
+      "title": "Resultado",
+      "properties": {
+        "resultType": {
+          "type": "string",
+          "title": "Tipo de resultado",
+          "oneOf": [
+            {
+              "const": "conformance",
+              "title": "Conformidade"
+            },
+            {
+              "const": "quantitative",
+              "title": "Quantitativo"
+            },
+            {
+              "const": "descriptive",
+              "title": "Descritivo"
+            }
+          ]
+        },
+        "specification": {
+          "$ref": "#/$defs/citation",
+          "title": "Especificação"
+        },
+        "explanation": {
+          "type": "string",
+          "title": "Explanação"
+        },
+        "pass": {
+          "type": "boolean",
+          "title": "Conforme"
+        },
+        "value": {
+          "type": "array",
+          "title": "Valores do resultado",
+          "items": {
+            "type": "string",
+            "title": "Valor"
+          }
+        },
+        "valueUnit": {
+          "$ref": "#/$defs/uom",
+          "title": "Unidade do valor"
+        },
+        "valueRecordType": {
+          "type": "string",
+          "title": "Tipo do valor"
+        },
+        "statement": {
+          "type": "string",
+          "title": "Declaração"
+        }
+      },
+      "required": [
+        "resultType"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resultType": {
+                "const": "conformance"
+              }
+            },
+            "required": [
+              "resultType"
+            ]
+          },
+          "then": {
+            "required": [
+              "specification",
+              "pass"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resultType": {
+                "const": "quantitative"
+              }
+            },
+            "required": [
+              "resultType"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resultType": {
+                "const": "descriptive"
+              }
+            },
+            "required": [
+              "resultType"
+            ]
+          },
+          "then": {
+            "required": [
+              "statement"
+            ]
+          }
+        }
+      ]
+    },
+    "quality_report": {
+      "type": "object",
+      "title": "Relatório de qualidade",
+      "properties": {
+        "elementType": {
+          "type": "string",
+          "title": "Elemento de qualidade",
+          "oneOf": [
+            {
+              "const": "DQ_CompletenessCommission",
+              "title": "Completude: excesso"
+            },
+            {
+              "const": "DQ_CompletenessOmission",
+              "title": "Completude: omissão"
+            },
+            {
+              "const": "DQ_ConceptualConsistency",
+              "title": "Consistência conceitual"
+            },
+            {
+              "const": "DQ_DomainConsistency",
+              "title": "Consistência de domínio"
+            },
+            {
+              "const": "DQ_FormatConsistency",
+              "title": "Consistência de formato"
+            },
+            {
+              "const": "DQ_TopologicalConsistency",
+              "title": "Consistência topológica"
+            },
+            {
+              "const": "DQ_AbsoluteExternalPositionalAccuracy",
+              "title": "Acurácia posicional absoluta"
+            },
+            {
+              "const": "DQ_RelativeInternalPositionalAccuracy",
+              "title": "Acurácia posicional relativa"
+            },
+            {
+              "const": "DQ_GriddedDataPositionalAccuracy",
+              "title": "Acurácia do grid"
+            },
+            {
+              "const": "DQ_AccuracyOfATimeMeasurement",
+              "title": "Exatidão de uma medida de tempo"
+            },
+            {
+              "const": "DQ_TemporalConsistency",
+              "title": "Consistência temporal"
+            },
+            {
+              "const": "DQ_TemporalValidity",
+              "title": "Validade temporal"
+            },
+            {
+              "const": "DQ_ThematicClassificationCorrectness",
+              "title": "Acurácia da classificação"
+            },
+            {
+              "const": "DQ_NonQuantitativeAttributeCorrectness",
+              "title": "Acurácia de atributos não quantitativos"
+            },
+            {
+              "const": "DQ_QuantitativeAttributeAccuracy",
+              "title": "Acurácia de atributos quantitativos"
+            },
+            {
+              "const": "DQ_UsabilityElement",
+              "title": "Usabilidade"
+            },
+            {
+              "const": "DQ_Confidence",
+              "title": "Metaqualidade: confiança"
+            },
+            {
+              "const": "DQ_Representativity",
+              "title": "Metaqualidade: representatividade"
+            },
+            {
+              "const": "DQ_Homogeneity",
+              "title": "Metaqualidade: homogeneidade"
+            }
+          ]
+        },
+        "relatedElement": {
+          "type": "array",
+          "title": "Elementos relacionados",
+          "items": {
+            "type": "string",
+            "title": "Elemento relacionado"
+          },
+          "description": "Obrigatório para metaqualidade (confiança, representatividade, homogeneidade)."
+        },
+        "measure": {
+          "type": "object",
+          "title": "Medida",
+          "properties": {
+            "measureIdentification": {
+              "$ref": "#/$defs/identifier",
+              "title": "Identificador da medida"
+            },
+            "nameOfMeasure": {
+              "type": "array",
+              "title": "Nomes da medida",
+              "items": {
+                "type": "string",
+                "title": "Nome da medida",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "nameOfMeasure"
+          ]
+        },
+        "evaluationMethod": {
+          "type": "object",
+          "title": "Método de avaliação",
+          "properties": {
+            "dateTime": {
+              "type": "array",
+              "title": "Data/hora da avaliação",
+              "items": {
+                "$ref": "#/$defs/date_time"
+              }
+            },
+            "evaluationProcedure": {
+              "$ref": "#/$defs/citation",
+              "title": "Procedimento de avaliação"
+            },
+            "referenceDoc": {
+              "type": "array",
+              "title": "Documentos de referência",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            },
+            "evaluationMethodType": {
+              "$ref": "#/$defs/cl_evaluation_method_type",
+              "title": "Tipo do método"
+            }
+          },
+          "required": [
+            "evaluationProcedure"
+          ]
+        },
+        "result": {
+          "type": "array",
+          "title": "Resultados",
+          "items": {
+            "$ref": "#/$defs/quality_result"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "elementType",
+        "result"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "elementType": {
+                "enum": [
+                  "DQ_Confidence",
+                  "DQ_Representativity",
+                  "DQ_Homogeneity"
+                ]
+              }
+            },
+            "required": [
+              "elementType"
+            ]
+          },
+          "then": {
+            "required": [
+              "relatedElement"
+            ]
+          }
+        }
+      ]
+    },
+    "data_quality": {
+      "type": "object",
+      "title": "Qualidade de dados",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/scope",
+          "title": "Escopo"
+        },
+        "report": {
+          "type": "array",
+          "title": "Relatórios de qualidade",
+          "items": {
+            "$ref": "#/$defs/quality_report"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "scope",
+        "report"
+      ]
+    },
+    "service": {
+      "type": "object",
+      "title": "Identificação de serviço",
+      "properties": {
+        "serviceType": {
+          "type": "object",
+          "title": "Tipo de serviço",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Nome",
+              "description": "Ex.: visualização (WMS), download (WFS/WCS), descoberta (CSW).",
+              "minLength": 1
+            },
+            "codeSpace": {
+              "type": "string",
+              "title": "Espaço de nomes",
+              "description": "Ex.: urn:ogc:serviceType"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "serviceTypeVersion": {
+          "type": "array",
+          "title": "Versões do tipo de serviço",
+          "items": {
+            "type": "string",
+            "title": "Versão"
+          }
+        },
+        "couplingType": {
+          "$ref": "#/$defs/cl_coupling_type",
+          "title": "Tipo de acoplamento"
+        },
+        "coupledResource": {
+          "type": "array",
+          "title": "Recursos acoplados",
+          "items": {
+            "type": "object",
+            "title": "Recurso acoplado",
+            "properties": {
+              "resourceReference": {
+                "type": "array",
+                "title": "Referência do recurso",
+                "items": {
+                  "$ref": "#/$defs/citation"
+                },
+                "minItems": 1
+              },
+              "operationName": {
+                "type": "string",
+                "title": "Operação",
+                "description": "Nome de uma operação descrita em 'operations'."
+              }
+            },
+            "required": [
+              "resourceReference"
+            ]
+          }
+        },
+        "serviceStandard": {
+          "type": "array",
+          "title": "Padrões do serviço",
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "title": "Operações do serviço",
+          "items": {
+            "type": "object",
+            "title": "Operação",
+            "properties": {
+              "operationName": {
+                "type": "string",
+                "title": "Nome da operação",
+                "minLength": 1
+              },
+              "distributedComputingPlatform": {
+                "type": "array",
+                "title": "Plataformas",
+                "items": {
+                  "$ref": "#/$defs/cl_dcp"
+                },
+                "minItems": 1
+              },
+              "operationDescription": {
+                "type": "string",
+                "title": "Descrição da operação"
+              },
+              "connectPoint": {
+                "type": "array",
+                "title": "Pontos de conexão",
+                "items": {
+                  "$ref": "#/$defs/online_resource"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "operationName",
+              "distributedComputingPlatform",
+              "connectPoint"
+            ]
+          }
+        }
+      },
+      "required": [
+        "serviceType"
+      ],
+      "dependencies": {
+        "coupledResource": [
+          "couplingType"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "couplingType": {
+                "const": "tight"
+              }
+            },
+            "required": [
+              "couplingType"
+            ]
+          },
+          "then": {
+            "required": [
+              "coupledResource"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "mgb_metadata_identifier": {
+      "$ref": "#/$defs/identifier",
+      "title": "Identificador do metadado",
+      "description": "Identificador único da instância de metadado (MD_Metadata.metadataIdentifier).",
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_metadata_default_locale": {
+      "$ref": "#/$defs/locale",
+      "title": "Idioma e código de caracteres do metadado",
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_parent_metadata": {
+      "$ref": "#/$defs/citation",
+      "title": "Metadado de nível acima",
+      "description": "Citação do metadado que agrega este registro, se houver.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_metadata_scope": {
+      "type": "array",
+      "title": "Escopo do metadado",
+      "items": {
+        "type": "object",
+        "title": "Escopo do metadado",
+        "properties": {
+          "resourceScope": {
+            "$ref": "#/$defs/cl_scope",
+            "title": "Escopo do recurso"
+          }
+        },
+        "required": [
+          "resourceScope"
+        ]
+      },
+      "description": "Tipo de recurso que este metadado descreve.",
+      "minItems": 1,
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_metadata_contact": {
+      "type": "array",
+      "title": "Responsável pelo metadado",
+      "items": {
+        "$ref": "#/$defs/responsibility"
+      },
+      "description": "Entidade ou pessoa responsável pelas informações do metadado.",
+      "minItems": 1,
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_metadata_date_info": {
+      "type": "array",
+      "title": "Datas do metadado",
+      "items": {
+        "$ref": "#/$defs/ci_date"
+      },
+      "description": "Inclua pelo menos a data de criação.",
+      "minItems": 1,
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_metadata_standard": {
+      "type": "array",
+      "title": "Padrão de metadados",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "description": "Ex.: ISO 19115-1:2014.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_metadata_profile": {
+      "type": "array",
+      "title": "Perfil de metadados",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "description": "Informe o título \"Perfil MGB 2.0\".",
+      "minItems": 1,
+      "default": [
+        {
+          "title": "Perfil MGB 2.0"
+        }
+      ],
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_metadata_linkage": {
+      "type": "array",
+      "title": "Link do metadado",
+      "items": {
+        "$ref": "#/$defs/online_resource"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_metadata_constraints": {
+      "type": "array",
+      "title": "Restrições do metadado",
+      "items": {
+        "$ref": "#/$defs/constraints"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_status": {
+      "type": "array",
+      "title": "Status do recurso",
+      "items": {
+        "$ref": "#/$defs/cl_progress"
+      },
+      "minItems": 1,
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_credit": {
+      "type": "array",
+      "title": "Créditos",
+      "items": {
+        "type": "string",
+        "title": "Crédito"
+      },
+      "description": "Entidades ou pessoas que contribuíram com o recurso.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_point_of_contact": {
+      "type": "array",
+      "title": "Responsável pelo recurso",
+      "items": {
+        "$ref": "#/$defs/responsibility"
+      },
+      "description": "Entidade ou pessoa responsável pelo recurso e formas de contato.",
+      "minItems": 1,
+      "geonode:handler": "sparse",
+      "geonode:required": true
+    },
+    "mgb_citation_identifier": {
+      "type": "array",
+      "title": "Identificadores do recurso (citação)",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_citation_responsible_party": {
+      "type": "array",
+      "title": "Partes responsáveis citadas",
+      "items": {
+        "$ref": "#/$defs/responsibility"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_citation_series": {
+      "type": "object",
+      "title": "Série",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Nome da série",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "geonode:handler": "sparse"
+    },
+    "mgb_citation_isbn": {
+      "type": "string",
+      "title": "ISBN",
+      "geonode:handler": "sparse"
+    },
+    "mgb_citation_issn": {
+      "type": "string",
+      "title": "ISSN",
+      "geonode:handler": "sparse"
+    },
+    "mgb_citation_online_resource": {
+      "type": "array",
+      "title": "Recursos online da citação",
+      "items": {
+        "$ref": "#/$defs/online_resource"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_resource_locale": {
+      "$ref": "#/$defs/locale",
+      "title": "Idioma e código de caracteres do recurso",
+      "description": "Obrigatório para conjuntos de dados geográficos e séries.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_spatial_resolution": {
+      "type": "array",
+      "title": "Resolução espacial",
+      "items": {
+        "$ref": "#/$defs/resolution"
+      },
+      "description": "Obrigatória para CDG/série do Sistema Cartográfico Nacional (SCN).",
+      "geonode:handler": "sparse"
+    },
+    "mgb_extent_description": {
+      "type": "string",
+      "title": "Extensão: descrição",
+      "description": "Descrição textual da extensão (EX_Extent.description).",
+      "geonode:handler": "sparse"
+    },
+    "mgb_extent_geographic": {
+      "type": "array",
+      "title": "Extensão: elementos geográficos adicionais",
+      "items": {
+        "$ref": "#/$defs/geographic_element"
+      },
+      "description": "Polígonos, identificadores geográficos ou retângulos adicionais ao nativo.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_extent_vertical": {
+      "type": "array",
+      "title": "Extensão vertical",
+      "items": {
+        "$ref": "#/$defs/vertical_extent"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_additional_documentation": {
+      "type": "array",
+      "title": "Documentação adicional",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_resource_maintenance": {
+      "type": "array",
+      "title": "Manutenção do recurso",
+      "items": {
+        "$ref": "#/$defs/maintenance"
+      },
+      "description": "Use para registrar frequência conforme a lista do MGB (inclui bimestral e quinquenal), datas e escopo.",
+      "geonode:handler": "sparse"
+    },
+    "mgb_graphic_overview": {
+      "type": "array",
+      "title": "Pré-visualização gráfica",
+      "items": {
+        "$ref": "#/$defs/browse_graphic"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_resource_specific_usage": {
+      "type": "array",
+      "title": "Uso específico",
+      "items": {
+        "$ref": "#/$defs/usage"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_resource_constraints": {
+      "type": "array",
+      "title": "Restrições do recurso",
+      "items": {
+        "$ref": "#/$defs/constraints"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_associated_resource": {
+      "type": "array",
+      "title": "Recursos associados",
+      "items": {
+        "$ref": "#/$defs/associated_resource"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_spatial_representation": {
+      "type": "array",
+      "title": "Representação espacial",
+      "items": {
+        "$ref": "#/$defs/spatial_representation"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_reference_system": {
+      "type": "array",
+      "title": "Sistema de referência",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "description": "Ex.: code=4674, codeSpace=EPSG (SIRGAS 2000 geográficas).",
+      "geonode:handler": "sparse"
+    },
+    "mgb_content_info": {
+      "type": "array",
+      "title": "Conteúdo",
+      "items": {
+        "$ref": "#/$defs/content_info"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_portrayal_catalogue": {
+      "type": "array",
+      "title": "Catálogo de representação",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_distribution": {
+      "type": "array",
+      "title": "Distribuição",
+      "items": {
+        "$ref": "#/$defs/distribution"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_lineage": {
+      "type": "array",
+      "title": "Linhagem do recurso",
+      "items": {
+        "$ref": "#/$defs/lineage"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_data_quality": {
+      "type": "array",
+      "title": "Qualidade de dados (ISO 19157)",
+      "items": {
+        "$ref": "#/$defs/data_quality"
+      },
+      "geonode:handler": "sparse"
+    },
+    "mgb_service": {
+      "$ref": "#/$defs/service",
+      "title": "Identificação de serviço web",
+      "geonode:handler": "sparse"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+class UnsetFieldException(Exception):
+    pass

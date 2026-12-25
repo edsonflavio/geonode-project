@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mdb:MD_Metadata xmlns:mdb="http://standards.iso.org/iso/19115/-3/mdb/1.0" xmlns:mri="http://standards.iso.org/iso/19115/-3/mri/1.0" xmlns:cit="http://standards.iso.org/iso/19115/-3/cit/1.0" xmlns:gco="http://standards.iso.org/iso/19115/-3/gco/1.0" xmlns:mcc="http://standards.iso.org/iso/19115/-3/mcc/1.0" xmlns:lan="http://standards.iso.org/iso/19115/-3/lan/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.iso.org/iso/19115/-3/mdb/1.0 https://schemas.isotc211.org/19115/-3/mdb/1.0/mdb.xsd">
+  <mdb:metadataIdentifier>
+    <mcc:MD_Identifier>
+      <mcc:code>
+        <gco:CharacterString>urn:ibge:mgb:123</gco:CharacterString>
+      </mcc:code>
+      <mcc:codeSpace>
+        <gco:CharacterString>IBGE</gco:CharacterString>
+      </mcc:codeSpace>
+    </mcc:MD_Identifier>
+  </mdb:metadataIdentifier>
+  <mdb:metadataScope>
+    <mdb:MD_MetadataScope>
+      <mdb:resourceScope>
+        <mcc:MD_ScopeCode codeList="https://schemas.isotc211.org/resources/codelists/codelists.xml#MD_ScopeCode" codeListValue="series">series</mcc:MD_ScopeCode>
+      </mdb:resourceScope>
+    </mdb:MD_MetadataScope>
+  </mdb:metadataScope>
+  <mdb:contact>
+    <cit:CI_Responsibility>
+      <cit:role>
+        <cit:CI_RoleCode codeList="https://schemas.isotc211.org/resources/codelists/codelists.xml#CI_RoleCode" codeListValue="pointOfContact">pointOfContact</cit:CI_RoleCode>
+      </cit:role>
+      <cit:party>
+        <cit:CI_Organisation>
+          <cit:name>
+            <gco:CharacterString>IBGE</gco:CharacterString>
+          </cit:name>
+        </cit:CI_Organisation>
+      </cit:party>
+    </cit:CI_Responsibility>
+  </mdb:contact>
+  <mdb:dateInfo>
+    <cit:CI_Date>
+      <cit:date>
+        <gco:DateTime>2026-12-25T10:30:00+00:00</gco:DateTime>
+      </cit:date>
+      <cit:dateType>
+        <cit:CI_DateTypeCode codeList="https://schemas.isotc211.org/resources/codelists/codelists.xml#CI_DateTypeCode" codeListValue="publication">publication</cit:CI_DateTypeCode>
+      </cit:dateType>
+    </cit:CI_Date>
+  </mdb:dateInfo>
+  <mdb:identificationInfo>
+    <mri:MD_DataIdentification>
+      <mri:citation>
+        <cit:CI_Citation>
+          <cit:title>
+            <gco:CharacterString>Carta topográfica</gco:CharacterString>
+          </cit:title>
+          <cit:date>
+            <cit:CI_Date>
+              <cit:date>
+                <gco:DateTime>2026-12-25T10:30:00+00:00</gco:DateTime>
+              </cit:date>
+              <cit:dateType>
+                <cit:CI_DateTypeCode codeList="https://schemas.isotc211.org/resources/codelists/codelists.xml#CI_DateTypeCode" codeListValue="publication">publication</cit:CI_DateTypeCode>
+              </cit:dateType>
+            </cit:CI_Date>
+          </cit:date>
+          <cit:edition>
+            <gco:CharacterString>2</gco:CharacterString>
+          </cit:edition>
+        </cit:CI_Citation>
+      </mri:citation>
+      <mri:abstract>
+        <gco:CharacterString>Cobertura cartográfica brasileira</gco:CharacterString>
+      </mri:abstract>
+      <mri:purpose>
+        <gco:CharacterString>Planejamento territorial</gco:CharacterString>
+      </mri:purpose>
+      <mri:topicCategory>
+        <mri:MD_TopicCategoryCode>boundaries</mri:MD_TopicCategoryCode>
+      </mri:topicCategory>
+      <mri:supplementalInformation>
+        <gco:CharacterString>MGB2-JSON-v1:eyJmb3JtYXQiOiAxLCAibWdiIjogeyJtZ2JfZGF0YV9xdWFsaXR5IjogW3sicmVwb3J0IjogW3siZWxlbWVudFR5cGUiOiAiRFFfQ29tcGxldGVuZXNzT21pc3Npb24iLCAicmVzdWx0IjogW3sicmVzdWx0VHlwZSI6ICJkZXNjcmlwdGl2ZSIsICJzdGF0ZW1lbnQiOiAiQXByb3ZhZG8ifV19XSwgInNjb3BlIjogeyJsZXZlbCI6ICJkYXRhc2V0In19XSwgIm1nYl9saW5lYWdlIjogW3sicHJvY2Vzc1N0ZXAiOiBbeyJkZXNjcmlwdGlvbiI6ICJJbnNwZcOnw6NvIGRlIGNhbXBvIn1dfV0sICJtZ2JfbWV0YWRhdGFfY29udGFjdCI6IFt7InBhcnR5IjogW3siY29udGFjdEluZm8iOiBbeyJhZGRyZXNzIjogW3siZWxlY3Ryb25pY01haWxBZGRyZXNzIjogWyJpYmdlQGV4YW1wbGUuaW52YWxpZCJdfV19XSwgIm5hbWUiOiAiSUJHRSIsICJwYXJ0eVR5cGUiOiAib3JnYW5pc2F0aW9uIn1dLCAicm9sZSI6ICJwb2ludE9mQ29udGFjdCJ9XSwgIm1nYl9tZXRhZGF0YV9kYXRlX2luZm8iOiBbeyJkYXRlIjogIjIwMjYtMTItMjVUMTA6MzA6MDArMDA6MDAiLCAiZGF0ZVR5cGUiOiAicHVibGljYXRpb24ifV0sICJtZ2JfbWV0YWRhdGFfc2NvcGUiOiBbeyJyZXNvdXJjZVNjb3BlIjogInNlcmllcyJ9XSwgIm1nYl9yZXNvdXJjZV9jb25zdHJhaW50cyI6IFt7ImFjY2Vzc0NvbnN0cmFpbnRzIjogWyJsaWNlbmNlIl0sICJjb25zdHJhaW50VHlwZSI6ICJsZWdhbCIsICJ1c2VMaW1pdGF0aW9uIjogWyJVc28gYXV0b3JpemFkbyJdfV19LCAibmF0aXZlIjogeyJkYXRhX3F1YWxpdHlfc3RhdGVtZW50IjogIlJldmlzYWRhIGVtIGNhbXBvIiwgImxhbmd1YWdlIjogInB0In19</gco:CharacterString>
+      </mri:supplementalInformation>
+    </mri:MD_DataIdentification>
+  </mdb:identificationInfo>
+</mdb:MD_Metadata>

@@ -106,8 +106,9 @@ docker compose exec -e GEONODE_API_TOKEN=SEU_TOKEN django \
 * **Obrigatoriedade:** `MGB_STRICT_REQUIRED=False` permite um campo inteiramente vazio; valores parciais continuam sujeitos a `minItems` e às regras internas.
 * **Campos vazios (5.1.1):** o handler MGB remove o valor antigo ao receber um vazio explícito; um campo omitido preserva o valor anterior.
 * **Multilíngue:** o 5.1 tem o `MultiLangHandler`; os campos `mgb_*` **não são multilíngues** (rótulos em português fixos no schema).
-* **XML (upload/download):** o XML ISO gerado/importado pelo GeoNode só contempla campos nativos. Os `mgb_*` **não** entram nele,
-  e a serialização em ISO 19115-3 exigida pelo item (d) do Apêndice 1 do MGB está fora do escopo deste pacote.
+* **XML (upload/download):** o GeoNode mantém sua rota ISO 19139 nativa. O addon
+  oferece [uma rota de intercâmbio ISO 19115-3](MGB-XML-ISO.md) que preserva os
+  campos MGB; consulte os limites semânticos descritos no contrato da rota.
 * **Ordem dos campos:** em `"none"` os campos MGB ficam ao final do editor. `"chain"` usa `geonode:after` (documentado para campos
   nativos): teste antes de usar.
 * O schema é **global** (datasets, documentos, mapas…); a distinção CDG/série/serviço é feita pelo `conformity --kind`.
@@ -153,12 +154,14 @@ quando o usuário Django não pode criar extensões.
 
 O empacotamento e o carregamento na imagem são integrados à tradução PT-BR.
 O addon grava campos `mgb_*` na tabela própria `geonode_mgb_field`. Os testes
-locais verificam o schema e o handler; nove testes de integração com PostgreSQL
+locais verificam o schema, o handler e o intercâmbio XML; doze testes de integração com PostgreSQL
 verificam a migração seletiva, valores longos, a API de metadados, a releitura
 e a auditoria transacional.
 Resta conferir a interação visual no navegador com um cadastro real.
-A exportação/importação dos campos MGB em XML ISO está planejada na
-[issue #2](https://github.com/edsonflavio/geonode-project/issues/2).
+A implementação inicial da [issue #2](https://github.com/edsonflavio/geonode-project/issues/2)
+está descrita em [MGB-XML-ISO.md](MGB-XML-ISO.md). A ida e volta entre
+instalações do addon usa um registro auxiliar versionado no XML; o mapeamento
+semântico completo para consumidores externos permanece pendente.
 
 ## Persistência e migração dos dados MGB
 

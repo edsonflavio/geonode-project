@@ -101,6 +101,72 @@ class MGBStorageTests(TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual((events[0].action, events[0].actor_id), ("saved", self.resource.owner_id))
 
+    def test_iso_xml_endpoint_roundtrip_and_audit(self):
+        source = self.resource
+        source.__set_contact_role_element__([source.owner], "author")
+        source.__set_contact_role_element__([source.owner], "pointOfContact")
+        MGBField.objects.create(resource=source, name="mgb_metadata_identifier", value=json.dumps({"code": "urn:ibge:1"}))
+        MGBField.objects.create(resource=source, name="mgb_lineage", value=json.dumps([{
+            "processStep": [{"description": "Inspeção de campo"}]
+        }]))
+        target = ResourceBase.objects.create(title="Destino", abstract="Antes da importação", owner=source.owner)
+        client = APIClient()
+        client.force_authenticate(user=source.owner)
+        source_url = reverse("mgb-iso19115-3", kwargs={"pk": source.pk})
+        target_url = reverse("mgb-iso19115-3", kwargs={"pk": target.pk})
+        exported = client.get(source_url)
+        self.assertEqual(exported.status_code, 200, exported.content)
+        self.assertIn(b"urn:ibge:1", exported.content)
+        with mock.patch("geonode.metadata.manager.index_manager.update_index"), mock.patch(
+            "geonode_mgb.xml_api.update_csw_metadata"
+        ):
+            imported = client.post(target_url, data=exported.content, content_type="application/xml")
+        self.assertEqual(imported.status_code, 200, imported.content)
+        target.refresh_from_db()
+        self.assertEqual(target.title, source.title)
+        self.assertEqual(json.loads(MGBField.objects.get(resource=target, name="mgb_lineage").value), [{
+            "processStep": [{"description": "Inspeção de campo"}]
+        }])
+        self.assertEqual(MGBAuditEvent.objects.filter(resource=target, action="saved").count(), 2)
+
+    def test_iso_xml_rejects_bad_field_without_partial_write(self):
+        from lxml import etree
+        from .xml_iso import NS, export_xml
+
+        client = APIClient()
+        client.force_authenticate(user=self.resource.owner)
+        url = reverse("mgb-iso19115-3", kwargs={"pk": self.resource.pk})
+        xml = export_xml({"title": "Alterado", "abstract": "Alterado", "date": "2026-12-25T00:00:00+00:00"},
+                         {"mgb_status": ["completed"]}, contact_name="IBGE")
+        root = etree.fromstring(xml)
+        payload = root.xpath("./mdb:identificationInfo/mri:MD_DataIdentification/mri:supplementalInformation/gco:CharacterString", namespaces=NS)[0]
+        import base64
+        record = json.loads(base64.b64decode(payload.text.split(":", 1)[1]))
+        record["native"]["unrecognised"] = "unknown"
+        payload.text = "MGB2-JSON-v1:" + base64.b64encode(json.dumps(record).encode()).decode()
+        rejected = client.post(url, data=etree.tostring(root), content_type="application/xml")
+        self.assertEqual(rejected.status_code, 422, rejected.content)
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.title, "Teste de persistência MGB")
+        self.assertFalse(MGBField.objects.filter(resource=self.resource, name="mgb_status").exists())
+
+    def test_iso_xml_rolls_back_native_fields_if_mgb_audit_fails(self):
+        from .xml_iso import export_xml
+
+        client = APIClient()
+        client.force_authenticate(user=self.resource.owner)
+        url = reverse("mgb-iso19115-3", kwargs={"pk": self.resource.pk})
+        xml = export_xml({"title": "Alterado", "abstract": "Alterado", "date": "2026-12-25T00:00:00+00:00"},
+                         {"mgb_status": ["completed"]}, contact_name="IBGE")
+        with mock.patch("geonode.metadata.manager.index_manager.update_index"), mock.patch(
+            "geonode_mgb.xml_api.update_csw_metadata"
+        ), mock.patch.object(MGBAuditEvent.objects, "create", side_effect=RuntimeError("audit unavailable")):
+            rejected = client.post(url, data=xml, content_type="application/xml")
+        self.assertEqual(rejected.status_code, 422, rejected.content)
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.title, "Teste de persistência MGB")
+        self.assertFalse(MGBField.objects.filter(resource=self.resource, name="mgb_status").exists())
+
     def test_failed_audit_rolls_back_field_write(self):
         name = "mgb_metadata_identifier"
         context = self.context()

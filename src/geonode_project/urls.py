@@ -18,7 +18,13 @@
 #
 #########################################################################
 
-from geonode.urls import urlpatterns
+from django.urls import path
+from geonode.urls import urlpatterns as geonode_urlpatterns
+from geonode_mgb.xml_api import iso19115_3
+
+urlpatterns = [
+    path("api/v2/mgb/resources/<int:pk>/iso19115-3/", iso19115_3, name="mgb-iso19115-3"),
+] + geonode_urlpatterns
 
 """
 # You can register your own urlpatterns here

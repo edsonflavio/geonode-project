@@ -7,7 +7,7 @@ name = "geonode-mgb"
 version = "1.0.0"
 description = "Perfil de Metadados Geoespaciais do Brasil (MGB 2.0) para o editor de metadados do GeoNode"
 requires-python = ">=3.10"
-dependencies = ["requests", "jsonschema"]
+dependencies = ["requests", "jsonschema", "lxml>=4.9"]
 
 [tool.setuptools.packages.find]
 include = ["geonode_mgb*"]

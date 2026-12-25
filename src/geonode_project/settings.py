@@ -41,6 +41,7 @@ LOCALE_PATHS = (os.path.join(LOCAL_ROOT, "locale"),) + tuple(
 )
 
 WSGI_APPLICATION = "geonode_project.wsgi.application"
+ROOT_URLCONF = "geonode_project.urls"
 
 # Language code for this installation. All choices can be found here:
 # http://www.i18nguy.com/unicode/language-identifiers.html

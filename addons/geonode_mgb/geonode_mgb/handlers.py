@@ -4,11 +4,12 @@ from __future__ import annotations
 import logging
 
 from jsonschema import Draft7Validator
+from django.db import transaction
 from geonode.metadata.exceptions import UnsetFieldException
 from geonode.metadata.handlers.sparse import SparseFieldRegistry, SparseHandler
-from geonode.metadata.models import SparseField
 
 from .conformity import is_filled
+from .models import MGBAuditEvent, MGBField
 
 LOGGER = logging.getLogger(__name__)
 mgb_field_registry = SparseFieldRegistry()
@@ -41,8 +42,8 @@ class MGBHandler(SparseHandler):
 
     def load_serialization_context(self, resource, jsonschema, context):
         context["mgb"] = {
-            "fields": {field.name: field.value for field in SparseField.get_fields(
-                resource, names=self.registry.fields().keys()
+            "fields": {field.name: field.value for field in MGBField.objects.filter(
+                resource=resource, name__in=self.registry.fields().keys()
             )},
             "schema": jsonschema,
         }
@@ -89,18 +90,25 @@ class MGBHandler(SparseHandler):
         # skip it in MetadataManager. An explicitly empty field requests deletion.
         schema = context["mgb"]["schema"]["properties"][field_name]
         if field_name not in json_instance:
-            if schema.get("geonode:required", False) and not SparseField.objects.filter(
+            if schema.get("geonode:required", False) and not MGBField.objects.filter(
                 resource=resource, name=field_name
             ).exists():
                 self._set_error(errors, [field_name], "Campo obrigatório do perfil MGB 2.0")
             return
         value = json_instance[field_name]
+        actor = context.get("user")
+        actor_id = getattr(actor, "pk", None) if getattr(actor, "is_authenticated", False) else None
         if not is_filled(value):
             if schema.get("geonode:required", False):
                 self._set_error(errors, [field_name], "Campo obrigatório do perfil MGB 2.0")
                 return
             try:
-                deleted, _ = SparseField.objects.filter(resource=resource, name=field_name).delete()
+                with transaction.atomic():
+                    deleted, _ = MGBField.objects.filter(resource=resource, name=field_name).delete()
+                    if deleted:
+                        MGBAuditEvent.objects.create(
+                            resource=resource, actor_id=actor_id, field_name=field_name, action="cleared"
+                        )
             except Exception as exc:
                 LOGGER.exception("Falha ao limpar campo MGB %s do recurso %s", field_name, resource.pk)
                 self._set_error(errors, [field_name], str(exc))
@@ -125,7 +133,11 @@ class MGBHandler(SparseHandler):
         else:
             stored = str(value)
         try:
-            SparseField.objects.update_or_create(resource=resource, name=field_name, defaults={"value": stored})
+            with transaction.atomic():
+                MGBField.objects.update_or_create(resource=resource, name=field_name, defaults={"value": stored})
+                MGBAuditEvent.objects.create(
+                    resource=resource, actor_id=actor_id, field_name=field_name, action="saved"
+                )
             LOGGER.info("mgb_field_saved resource=%s field=%s", resource.pk, field_name)
         except Exception as exc:
             LOGGER.exception("Falha ao gravar campo MGB %s do recurso %s", field_name, resource.pk)

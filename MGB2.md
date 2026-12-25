@@ -38,6 +38,7 @@ Na raiz do projeto, reconstrua a imagem e recrie os serviços:
 
 ```bash
 docker compose build django
+docker compose stop django celery
 docker compose up -d django celery
 ```
 
@@ -137,24 +138,62 @@ cd addons/geonode_mgb
 python tools/build_mgb_schema.py           # regrava o JSON (fonte de verdade das listas)
 python tools/build_mgb_schema.py --check   # falha se o JSON estiver desatualizado
 pip install pytest jsonschema django requests && pytest
+
+# com PostgreSQL e PostGIS de teste disponíveis na instalação Docker:
+cd ../..
+docker compose run --rm --no-deps --entrypoint python django \
+  manage.py test geonode_mgb.tests_integration --noinput
 ```
+
+O teste Django usa um banco separado. Ele precisa da extensão PostGIS, instalada
+por um administrador do PostgreSQL nesse banco de testes antes da execução
+quando o usuário Django não pode criar extensões.
 
 ## Estado da integração
 
 O empacotamento e o carregamento na imagem são integrados à tradução PT-BR.
-Os testes do pacote usam um stub do registro. Eles confirmaram os 38 campos e
-os fluxos de limpar, preencher e reabrir; não substituem um teste ponta a ponta.
-Na instalação com GeoNode 5.1.1, a imagem foi reconstruída, os serviços foram
-recriados e o schema publicado foi conferido, incluindo os títulos dos blocos,
-as opções traduzidas, o tipo padrão de data e a pré-carga de uma data existente.
-Resta validar a interação visual e a persistência com um cadastro real no banco.
-A exportação/importação dos campos MGB em XML ISO continua fora do escopo.
+O addon grava campos `mgb_*` na tabela própria `geonode_mgb_field`. Os testes
+locais verificam o schema e o handler; nove testes de integração com PostgreSQL
+verificam a migração seletiva, valores longos, a API de metadados, a releitura
+e a auditoria transacional.
+Resta conferir a interação visual no navegador com um cadastro real.
+A exportação/importação dos campos MGB em XML ISO está planejada na
+[issue #2](https://github.com/edsonflavio/geonode-project/issues/2).
 
-A persistência atual usa `metadata_sparsefield.value`, um `CharField` de até
-1.024 caracteres. Objetos MGB maiores podem exceder esse limite. O
-[épico de persistência e migrações](https://github.com/edsonflavio/geonode-project/issues/1)
-acompanha a validação ponta a ponta, a decisão de armazenamento e a migração
-dos dados existentes, caso seja necessária uma tabela própria.
+## Persistência e migração dos dados MGB
+
+O modelo `geonode_mgb.models.MGBField` usa `TextField` e a chave única
+`(resource, name)`. Objetos e listas continuam serializados como JSON em texto,
+preservando a representação anterior sem o limite de 1.024 caracteres de
+`metadata_sparsefield.value`. Campos nativos do GeoNode continuam no seu
+armazenamento habitual. Os perfis `geonode`, `mgb2` e `mgb2_full` alteram apenas
+a apresentação: mudar de perfil não apaga os valores MGB já gravados.
+
+A migration `geonode_mgb.0001_initial` cria a tabela, copia todos os registros
+`mgb_*` existentes e os remove da tabela esparsa somente após a cópia bem
+sucedida, dentro da transação da migration. Um conflito de valores interrompe
+a migration. Registros esparsos sem prefixo `mgb_` não são movidos.
+A migration `0002_mgbauditevent` cria a tabela de auditoria do addon.
+Registros migrados não recebem um evento retroativo, pois não há usuário de
+origem confiável para atribuir à importação histórica.
+
+Antes de atualizar uma instalação com dados, faça o backup habitual do banco.
+Depois de reconstruir a imagem, a entrada do contêiner Django executa as
+migrations automaticamente. Verifique a aplicação com:
+
+```bash
+docker compose exec django python manage.py showmigrations geonode_mgb
+docker compose exec django python manage.py mgb_schema validate
+```
+
+A reversão da migration de dados restaura os valores na tabela antiga apenas quando
+todos cabem nos 1.024 caracteres antigos e não há conflitos. Se houver valores
+maiores, ela interrompe a reversão para evitar perda de dados; restaure o backup
+e planeje a conversão antes de voltar para uma versão anterior.
+A reversão da migration `0002` remove os eventos de auditoria: exporte-os antes
+de uma reversão planejada.
+O [épico de persistência](https://github.com/edsonflavio/geonode-project/issues/1)
+registra os critérios e a decisão de usar tabela própria.
 
 ## Regras de negócio e auditoria de campos vazios
 
@@ -165,15 +204,22 @@ dos dados existentes, caso seja necessária uma tabela própria.
 | Estrutura parcialmente preenchida | Valida todas as regras originais antes de gravar | Valida todas as regras originais antes de gravar |
 | `0` ou `false` | Trata como valor informado | Trata como valor informado |
 
-Gravações e limpezas são registradas no logger `geonode_mgb.handlers` como
+Gravações e limpezas criam eventos na tabela `geonode_mgb_audit_event` com
+recurso, campo, ação (`saved`/`cleared`), horário e usuário autenticado da API.
+Uma chamada direta sem usuário produz evento com usuário nulo. A escrita do
+campo e do evento ocorre na mesma transação. A migration de registros legados
+não atribui ações a usuários atuais.
+
+As mesmas ações são registradas no logger `geonode_mgb.handlers` como
 `mgb_field_saved resource=<pk> field=<nome>` e
-`mgb_field_cleared resource=<pk> field=<nome>`. A API de metadados do GeoNode
-5.1.1 executa as alterações dentro de `metadata_tracker(request.user)`, que
-registra o estado anterior e posterior e atribui a operação ao usuário.
-O addon não inclui o conteúdo antigo ou novo no log, para evitar exposição de
-metadados sensíveis. Erros de validação são devolvidos por campo e não alteram
-o valor anteriormente gravado. A rota esparsa avulsa do GeoNode não aceita
-chaves declaradas no schema e não contorna essas regras.
+`mgb_field_cleared resource=<pk> field=<nome>`. Se o rastreador nativo do GeoNode
+estiver habilitado por `METADATA_TRACK_CHANGES`, ele registra também a mudança
+global da instância de metadados; a auditoria MGB funciona independentemente
+dessa opção. O addon não inclui o conteúdo antigo ou novo nos eventos ou logs,
+para evitar exposição de metadados sensíveis. Erros de validação são devolvidos por campo e não alteram
+o valor anteriormente gravado. A API do GeoNode pode aceitar outros campos da
+mesma requisição quando um campo falha (resposta de sucesso parcial). A rota
+esparsa avulsa do GeoNode não altera a nova tabela MGB.
 
 ### Registro da alteração (2026-12-22)
 
@@ -183,13 +229,25 @@ chaves declaradas no schema e não contorna essas regras.
   informados preserva as regras internas de cardinalidade, domínio e condição.
 - Gravações e limpezas explícitas geram eventos no logger MGB; a limpeza
   exclui o registro esparso.
-  O rastreador nativo do GeoNode registra a mudança feita pela API.
+  O rastreador nativo do GeoNode registra a mudança feita pela API quando habilitado.
 - `mgb_schema check-live` respeita `MGB_EXCLUDE_FIELDS`.
 - Verificação: 83 testes locais passaram; schema gerado está atualizado.
   O app e os 38 campos foram inicializados na imagem GeoNode 5.1.1 com a
   consulta de rótulos ao banco simulada. O contexto do MGB permanece separado
   do contexto dos campos esparsos nativos. A validação posterior na instalação
   ativa confirmou o schema publicado; a gravação pelo editor ainda requer teste.
+
+### Registro da alteração (2026-12-25)
+
+- Criados `MGBField` e a migration `0001_initial` para armazenar valores MGB sem
+  limite de 1.024 caracteres, preservando os registros esparsos nativos.
+- Criados `MGBAuditEvent` e a migration `0002_mgbauditevent` para registrar
+  autor, ação e horário da mudança sem guardar o conteúdo do campo.
+- O handler lê e grava exclusivamente na tabela do addon; omissão, limpeza,
+  validação por campo e eventos de auditoria mantêm as regras acima.
+- Os testes PostgreSQL cobrem migração, proteção na reversão, campos longos,
+  gravação pela API, releitura e reversão de uma gravação se a auditoria falhar.
+  O teste no navegador continua pendente.
 
 ## Formulários de metadados
 

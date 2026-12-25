@@ -24,6 +24,7 @@ LOGGER = logging.getLogger(__name__)
 class MGBConfig(AppConfig):
     name = "geonode_mgb"
     label = "geonode_mgb"
+    default_auto_field = "django.db.models.BigAutoField"
     verbose_name = "Perfil de Metadados Geoespaciais do Brasil (MGB 2.0)"
 
     _registered = False

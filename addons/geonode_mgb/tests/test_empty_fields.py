@@ -46,6 +46,26 @@ def test_save_clear_and_reopen_mgb_field(caplog):
         SparseField.objects.records.pop((984, name), None)
 
 
+def test_fractional_calendar_date_saves_and_reopens():
+    from types import SimpleNamespace
+    from geonode.metadata.models import SparseField
+    from geonode_mgb.handlers import MGBHandler
+
+    resource = SimpleNamespace(pk=990)
+    name = "mgb_metadata_date_info"
+    value = [{"date": "2026-12-24T21:00:00.000Z", "dateType": "publication"}]
+    context = {"mgb": {"schema": {"properties": build_field_schemas(load_schema_file())}, "fields": {}}}
+    errors = {}
+    handler = MGBHandler()
+    try:
+        handler.update_resource(resource, name, {name: value}, context, errors)
+        assert not errors
+        context["mgb"]["fields"][name] = SparseField.objects.records[(990, name)]
+        assert handler.get_jsonschema_instance(resource, name, context, errors) == value
+    finally:
+        SparseField.objects.records.pop((990, name), None)
+
+
 def test_partial_value_is_rejected_without_erasing_existing_data():
     from types import SimpleNamespace
     from geonode.metadata.models import SparseField

@@ -150,6 +150,12 @@ as opções traduzidas, o tipo padrão de data e a pré-carga de uma data existe
 Resta validar a interação visual e a persistência com um cadastro real no banco.
 A exportação/importação dos campos MGB em XML ISO continua fora do escopo.
 
+A persistência atual usa `metadata_sparsefield.value`, um `CharField` de até
+1.024 caracteres. Objetos MGB maiores podem exceder esse limite. O
+[épico de persistência e migrações](https://github.com/edsonflavio/geonode-project/issues/1)
+acompanha a validação ponta a ponta, a decisão de armazenamento e a migração
+dos dados existentes, caso seja necessária uma tabela própria.
+
 ## Regras de negócio e auditoria de campos vazios
 
 | Entrada enviada | Modo gradual | Modo estrito |
@@ -179,7 +185,7 @@ chaves declaradas no schema e não contorna essas regras.
   exclui o registro esparso.
   O rastreador nativo do GeoNode registra a mudança feita pela API.
 - `mgb_schema check-live` respeita `MGB_EXCLUDE_FIELDS`.
-- Verificação: 79 testes locais passaram; schema gerado está atualizado.
+- Verificação: 83 testes locais passaram; schema gerado está atualizado.
   O app e os 38 campos foram inicializados na imagem GeoNode 5.1.1 com a
   consulta de rótulos ao banco simulada. O contexto do MGB permanece separado
   do contexto dos campos esparsos nativos. A validação posterior na instalação
@@ -225,3 +231,5 @@ nativas do editor. O navegador apresenta o controle conforme a localidade pt-BR;
 o valor continua trafegando em ISO 8601. A validação do perfil mantém a regra
 original, que também permite datas parciais pela API. A interface de calendário
 é destinada a datas completas.
+O controle pode enviar segundos fracionários, como `.000Z`; o padrão do perfil
+aceita essa precisão sem alterar datas gravadas anteriormente.

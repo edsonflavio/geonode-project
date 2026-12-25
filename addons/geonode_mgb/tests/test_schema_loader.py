@@ -143,7 +143,9 @@ def test_codelist_sizes(schema, key, size):
 
 @pytest.mark.parametrize("value,ok", [
     ("2021", True), ("2021-02", True), ("2021-02-26", True), ("2021-02-26T14:55", True),
-    ("2021-02-26T14:55:37Z", True), ("2021-13-01", False), ("21-02-26", False), ("2021-02-30T25:00", False)])
+    ("2021-02-26T14:55:37Z", True), ("2026-12-24T21:00:00.000Z", True),
+    ("2026-12-24T21:00:00.123456-03:00", True), ("2026-12-24T21:00:00.Z", False),
+    ("2021-13-01", False), ("21-02-26", False), ("2021-02-30T25:00", False)])
 def test_date_pattern(schema, value, ok):
     assert (not errors(schema["$defs"]["date_time"], value)) is ok
 

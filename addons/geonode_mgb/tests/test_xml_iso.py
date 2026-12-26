@@ -36,6 +36,63 @@ MGB = {
 }
 
 
+SEMANTIC_MGB = {
+    **MGB,
+    "mgb_metadata_default_locale": {"language": "por", "country": "BRA", "characterEncoding": "UTF-8"},
+    "mgb_parent_metadata": {"title": "Metadados da série"},
+    "mgb_metadata_standard": [{"title": "ISO 19115-1:2014"}],
+    "mgb_metadata_profile": [{"title": "Perfil MGB 2.0"}],
+    "mgb_metadata_linkage": [{"linkage": "https://example.invalid/metadata", "function": "information"}],
+    "mgb_metadata_constraints": [{"constraintType": "security", "classification": "unclassified"}],
+    "mgb_status": ["completed"],
+    "mgb_credit": ["Instituto produtor"],
+    "mgb_point_of_contact": [{"role": "pointOfContact", "party": [{"partyType": "organisation", "name": "IBGE"}]}],
+    "mgb_citation_identifier": [{"code": "urn:ibge:dataset:1"}],
+    "mgb_citation_responsible_party": [{"role": "publisher", "party": [{"partyType": "organisation", "name": "IBGE"}]}],
+    "mgb_citation_series": {"name": "Cartografia nacional"},
+    "mgb_citation_isbn": "978-65-87201-63-4",
+    "mgb_citation_issn": "1234-5678",
+    "mgb_citation_online_resource": [{"linkage": "https://example.invalid/data", "name": "Download"}],
+    "mgb_resource_locale": {"language": "por", "characterEncoding": "UTF-8"},
+    "mgb_spatial_resolution": [{"equivalentScale": {"denominator": 25000}},
+                               {"distance": {"value": 5, "uom": "m"}}],
+    "mgb_extent_description": "Brasil",
+    "mgb_extent_geographic": [{"elementType": "boundingBox", "westBoundLongitude": -74.0,
+                               "eastBoundLongitude": -34.0, "southBoundLatitude": -34.0,
+                               "northBoundLatitude": 6.0}],
+    "mgb_extent_vertical": [{"minimumValue": 0, "maximumValue": 1000,
+                             "verticalCRSId": {"code": "EPSG:5773"}}],
+    "mgb_additional_documentation": [{"title": "Relatório de campo"}],
+    "mgb_resource_maintenance": [{"maintenanceAndUpdateFrequency": "annually"}],
+    "mgb_graphic_overview": [{"fileName": "https://example.invalid/preview.png"}],
+    "mgb_resource_specific_usage": [{"specificUsage": "Planejamento"}],
+    "mgb_associated_resource": [{"name": {"title": "Série de mapas"}, "associationType": "series"}],
+    "mgb_reference_system": [{"code": "4674", "codeSpace": "EPSG"}],
+    "mgb_distribution": [{"description": "Download digital",
+                          "distributionFormat": [{"formatSpecificationCitation": {"title": "GeoPackage"}}],
+                          "distributor": [{"distributorContact": {"role": "distributor", "party": [
+                              {"partyType": "organisation", "name": "IBGE"}
+                          ]}}],
+                          "transferOptions": [{"transferSize": 10.5, "onLine": [{
+                              "linkage": "https://example.invalid/geopackage"
+                          }]}]}],
+    "mgb_portrayal_catalogue": [{"title": "Catálogo de representação"}],
+    "mgb_spatial_representation": [
+        {"representationKind": "vector", "geometricObjects": [{"geometricObjectType": "surface"}]},
+        {"representationKind": "grid", "numberOfDimensions": 2, "cellGeometry": "area",
+         "axisDimensionProperties": [{"dimensionName": "row", "dimensionSize": 10},
+                                     {"dimensionName": "column", "dimensionSize": 10}],
+         "transformationParameterAvailability": False},
+    ],
+    "mgb_content_info": [
+        {"contentKind": "featureCatalogue", "featureTypes": [{"featureTypeName": "Município"}],
+         "featureCatalogueCitation": [{"title": "Catálogo de feições"}]},
+        {"contentKind": "image", "attributeDescription": "Imagem multiespectral",
+         "illuminationElevationAngle": 45.0},
+    ],
+}
+
+
 @pytest.mark.parametrize("scope", ["dataset", "series", "service"])
 def test_fixture_import(scope):
     document = (Path(__file__).parent / "fixtures" / "xml" / (scope + ".xml")).read_bytes()
@@ -67,6 +124,69 @@ def test_partial_dates_remain_lossless_without_invalid_iso_date():
     assert b"<gco:Date>2026</gco:Date>" not in xml
 
 
+def test_semantic_iso_elements_for_contacts_citations_locale_and_constraints():
+    xml = export_xml(NATIVE, SEMANTIC_MGB, contact_name="IBGE")
+    root = etree.fromstring(xml)
+    assert root.xpath("string(./mdb:defaultLocale/lan:PT_Locale/lan:language/lan:LanguageCode/@codeListValue)", namespaces=NS) == "por"
+    assert root.xpath("string(./mdb:contact/cit:CI_Responsibility/cit:role/cit:CI_RoleCode/@codeListValue)", namespaces=NS) == "pointOfContact"
+    assert root.xpath("string(./mdb:metadataProfile/cit:CI_Citation/cit:title/gco:CharacterString)", namespaces=NS) == "Perfil MGB 2.0"
+    assert root.xpath("string(.//cit:ISBN/gco:CharacterString)", namespaces=NS) == "978-65-87201-63-4"
+    assert root.xpath("string(.//mco:classification/mco:MD_ClassificationCode/@codeListValue)", namespaces={**NS, "mco": "http://standards.iso.org/iso/19115/-3/mco/1.0"}) == "unclassified"
+    assert import_xml(xml)[1] == SEMANTIC_MGB
+
+
+def test_import_external_iso_without_addon_record_reads_standard_fields():
+    root = etree.fromstring(export_xml(NATIVE, SEMANTIC_MGB, contact_name="IBGE"))
+    info = root.xpath("./mdb:identificationInfo/mri:MD_DataIdentification", namespaces=NS)[0]
+    supplement = info.xpath("./mri:supplementalInformation", namespaces=NS)[0]
+    info.remove(supplement)
+    native, mgb = import_xml(etree.tostring(root))
+    assert native["title"] == NATIVE["title"]
+    assert native["abstract"] == NATIVE["abstract"]
+    assert native["attribution"] == "Instituto produtor"
+    for key in ("mgb_metadata_identifier", "mgb_metadata_contact", "mgb_metadata_default_locale",
+                "mgb_metadata_date_info", "mgb_metadata_profile", "mgb_citation_identifier",
+                "mgb_point_of_contact", "mgb_resource_constraints"):
+        assert mgb[key] == SEMANTIC_MGB[key]
+    assert mgb["mgb_lineage"] == SEMANTIC_MGB["mgb_lineage"]
+    assert mgb["mgb_reference_system"] == SEMANTIC_MGB["mgb_reference_system"]
+    assert mgb["mgb_distribution"] == SEMANTIC_MGB["mgb_distribution"]
+    assert mgb["mgb_portrayal_catalogue"] == SEMANTIC_MGB["mgb_portrayal_catalogue"]
+    assert mgb["mgb_extent_geographic"] == SEMANTIC_MGB["mgb_extent_geographic"]
+    assert mgb["mgb_spatial_representation"] == SEMANTIC_MGB["mgb_spatial_representation"]
+    assert mgb["mgb_content_info"] == SEMANTIC_MGB["mgb_content_info"]
+    assert mgb["mgb_data_quality"] == SEMANTIC_MGB["mgb_data_quality"]
+
+
+def test_service_and_quality_iso_without_exchange_record():
+    mgb = copy.deepcopy(MGB)
+    mgb["mgb_metadata_scope"] = [{"resourceScope": "service"}]
+    mgb["mgb_service"] = {
+        "serviceType": {"name": "WMS", "codeSpace": "OGC"},
+        "serviceTypeVersion": ["1.3.0"],
+        "couplingType": "loose",
+        "coupledResource": [{"resourceReference": [{"title": "Mapa de teste"}]}],
+        "serviceStandard": [{"title": "Padrão de visualização"}],
+        "operations": [{"operationName": "GetMap", "distributedComputingPlatform": ["HTTP"],
+                        "connectPoint": [{"linkage": "https://example.invalid/wms"}]}],
+    }
+    mgb["mgb_resource_locale"] = {"language": "por", "characterEncoding": "UTF-8"}
+    mgb["mgb_data_quality"] = [{"scope": {"level": "service"}, "report": [{
+        "elementType": "DQ_ConceptualConsistency",
+        "result": [{"resultType": "conformance", "specification": {"title": "Especificação"}, "pass": True}],
+    }]}]
+    xml = export_xml(NATIVE, mgb, contact_name="IBGE", scope="service")
+    root = etree.fromstring(xml)
+    assert root.xpath("count(./mdb:identificationInfo/srv:SV_ServiceIdentification)", namespaces=NS) == 1
+    assert root.xpath("string(.//srv:serviceType/gco:ScopedName)", namespaces=NS) == "WMS"
+    assert import_xml(xml)[1] == mgb
+    citation = root.xpath("./mdb:identificationInfo/srv:SV_ServiceIdentification/mri:citation/cit:CI_Citation", namespaces=NS)[0]
+    citation.remove(citation.xpath("./cit:otherCitationDetails", namespaces=NS)[0])
+    _, external = import_xml(etree.tostring(root))
+    assert external["mgb_service"] == mgb["mgb_service"]
+    assert external["mgb_data_quality"] == mgb["mgb_data_quality"]
+
+
 def test_rejects_invalid_mgb_field_without_mutation():
     with pytest.raises(XMLISOError, match="mgb_metadata_identifier"):
         export_xml(NATIVE, {"mgb_metadata_identifier": {"description": "sem código"}}, contact_name="IBGE")
@@ -87,7 +207,7 @@ def test_rejects_unknown_payload_version_and_duplicate_identifier():
     root = etree.fromstring(xml)
     payload = root.xpath("./mdb:identificationInfo/mri:MD_DataIdentification/mri:supplementalInformation/gco:CharacterString", namespaces=NS)[0]
     value = json.loads(base64.b64decode(payload.text.split(":", 1)[1]))
-    value["format"] = 2
+    value["format"] = 3
     payload.text = "MGB2-JSON-v1:" + base64.b64encode(json.dumps(value).encode()).decode()
     with pytest.raises(XMLISOError, match="Versão"):
         import_xml(etree.tostring(root))
@@ -135,7 +255,17 @@ def test_export_validates_against_official_iso_xsd_when_available(scope):
     parser = etree.XMLParser(no_network=True)
     parser.resolvers.add(OfflineResolver())
     schema = etree.XMLSchema(etree.parse(str(root / "19115/-3/mdb/1.0/mdb.xsd"), parser))
-    mgb = copy.deepcopy(MGB)
+    mgb = copy.deepcopy(SEMANTIC_MGB)
     mgb["mgb_metadata_scope"][0]["resourceScope"] = scope
+    if scope == "service":
+        mgb["mgb_service"] = {"serviceType": {"name": "WMS", "codeSpace": "OGC"},
+                              "operations": [{"operationName": "GetMap",
+                                              "distributedComputingPlatform": ["HTTP"],
+                                              "connectPoint": [{"linkage": "https://example.invalid/wms"}]}]}
+        mgb["mgb_data_quality"] = [{"scope": {"level": "service"}, "report": [{
+            "elementType": "DQ_ConceptualConsistency",
+            "result": [{"resultType": "conformance", "specification": {"title": "Especificação"},
+                        "pass": True}],
+        }]}]
     xml = export_xml(NATIVE, mgb, contact_name="IBGE", scope=scope)
     assert schema.validate(etree.fromstring(xml)), str(schema.error_log)

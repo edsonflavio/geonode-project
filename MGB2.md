@@ -158,10 +158,11 @@ locais verificam o schema, o handler e o intercâmbio XML; doze testes de integr
 verificam a migração seletiva, valores longos, a API de metadados, a releitura
 e a auditoria transacional.
 Resta conferir a interação visual no navegador com um cadastro real.
-A implementação inicial da [issue #2](https://github.com/edsonflavio/geonode-project/issues/2)
-está descrita em [MGB-XML-ISO.md](MGB-XML-ISO.md). A ida e volta entre
-instalações do addon usa um registro auxiliar versionado no XML; o mapeamento
-semântico completo para consumidores externos permanece pendente.
+A implementação do intercâmbio da [issue #2](https://github.com/edsonflavio/geonode-project/issues/2)
+está descrita em [MGB-XML-ISO.md](MGB-XML-ISO.md). A exportação inclui
+elementos ISO 19115-3 para os principais grupos MGB e identificação de serviço
+em `srv:SV_ServiceIdentification`. Um registro auxiliar v2 conserva detalhes
+sem representação completa para a ida e volta entre instalações do addon.
 
 ## Persistência e migração dos dados MGB
 

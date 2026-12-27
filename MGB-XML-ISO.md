@@ -59,6 +59,25 @@ MGB parciais (ano ou ano e mês) também ficam no registro, pois não são
 Validade estrutural pelo XSD não equivale à conformidade completa do perfil
 MGB; execute também `python manage.py mgb_schema conformity`.
 
+## Integração mínima com o catálogo CSW
+
+O novo fluxo deste branch mantém o XML 19115-3 acima como formato completo de
+intercâmbio. Para o pycsw 3.0, o addon sincroniza os valores MGB no campo
+`metadata_xml` do recurso em ISO 19139, sem sobrescrever o template HTML do
+MapStore:
+
+- padrão MGB 2.0 e língua portuguesa no cabeçalho;
+- status, linhagem, resolução espacial e sistema de referência nos elementos ISO
+  correspondentes;
+- todos os campos MGB presentes em um elemento auxiliar
+  `mgb:MGB2Metadata`, versionado como `MGB2-JSON-v2`, para não perder dados
+  exclusivos do perfil;
+- atualização ao salvar um campo MGB ou o próprio recurso.
+
+O perfil completo de 38 campos é o padrão de implementação deste branch. O
+período de adoção gradual continua disponível com `METADATA_FORM_PROFILE=mgb2`
+ou com `MGB_STRICT_REQUIRED=False`.
+
 ## Segurança, erros e auditoria
 
 - O XML tem limite de 2 MiB. DTD, entidades externas, XML malformado, versão

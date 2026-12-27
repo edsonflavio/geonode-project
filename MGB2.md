@@ -49,14 +49,15 @@ Para uma instalação nova, siga o [README em português](README-PT_BR.md).
 As opções abaixo podem ser adicionadas ao `.env`, carregado pelos dois serviços:
 
 ```dotenv
-METADATA_FORM_PROFILE=mgb2
+METADATA_FORM_PROFILE=mgb2_full
 MGB_ENABLED=True
 MGB_STRICT_REQUIRED=False
 MGB_FAIL_FAST=False
 ```
 
 `METADATA_FORM_PROFILE` seleciona `geonode` (somente editor nativo), `mgb2`
-(formulário essencial, padrão) ou `mgb2_full` (todos os 38 campos MGB).
+(formulário essencial) ou `mgb2_full` (todos os 38 campos MGB, padrão deste
+branch).
 Use `True` ou `False` nas demais opções. O perfil é habilitado por padrão. Para desativar o registro,
 defina `MGB_ENABLED=False` e recrie os serviços com
 `docker compose up -d django celery`. Alterações no `.env` exigem recriação;
@@ -263,7 +264,8 @@ A variável `METADATA_FORM_PROFILE` escolhe um formulário global por instalaç�
   de dados (incluindo os oito elementos obrigatórios). Para catalogar serviços
   web, use `mgb2_full`. O editor continua usando os campos nativos para
   título, resumo, data, categoria, licença e usuários da plataforma.
-- `mgb2_full`: campos nativos mais os 38 campos MGB, para catalogação avançada.
+- `mgb2_full`: campos nativos mais os 38 campos MGB, para catalogação avançada
+  e perfil padrão deste branch.
 
 O formulário é gerado pelo schema da API; mudar o perfil requer recriar Django
 e Celery. Os campos omitidos da apresentação não são removidos do banco.

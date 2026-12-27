@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
+from geonode_mgb.catalogue import patch_metadata_xml
 from geonode_mgb.xml_iso import NS, XMLISOError, export_xml, import_xml
 
 
@@ -91,6 +92,44 @@ SEMANTIC_MGB = {
          "illuminationElevationAngle": 45.0},
     ],
 }
+
+
+def test_catalogue_patch_maps_mgb_and_preserves_full_fields():
+    xml = b"""<gmd:MD_Metadata xmlns:gmd="http://www.isotc211.org/2005/gmd"
+      xmlns:gco="http://www.isotc211.org/2005/gco">
+      <gmd:language><gmd:LanguageCode codeListValue="eng">eng</gmd:LanguageCode></gmd:language>
+      <gmd:metadataStandardName><gco:CharacterString>ISO 19115</gco:CharacterString></gmd:metadataStandardName>
+      <gmd:metadataStandardVersion><gco:CharacterString>2003</gco:CharacterString></gmd:metadataStandardVersion>
+      <gmd:referenceSystemInfo><gmd:MD_ReferenceSystem><gmd:referenceSystemIdentifier>
+        <gmd:RS_Identifier><gmd:code><gco:CharacterString>4326</gco:CharacterString></gmd:code>
+        <gmd:codeSpace><gco:CharacterString>EPSG</gco:CharacterString></gmd:codeSpace></gmd:RS_Identifier>
+      </gmd:referenceSystemIdentifier></gmd:MD_ReferenceSystem></gmd:referenceSystemInfo>
+      <gmd:identificationInfo><gmd:MD_DataIdentification>
+        <gmd:status><gmd:MD_ProgressCode codeListValue="completed">completed</gmd:MD_ProgressCode></gmd:status>
+      </gmd:MD_DataIdentification></gmd:identificationInfo>
+      <gmd:dataQualityInfo><gmd:DQ_DataQuality><gmd:lineage><gmd:LI_Lineage>
+        <gmd:statement><gco:CharacterString>Original</gco:CharacterString></gmd:statement>
+      </gmd:LI_Lineage></gmd:lineage></gmd:DQ_DataQuality></gmd:dataQualityInfo>
+    </gmd:MD_Metadata>"""
+    fields = {
+        "mgb_status": ["planned"],
+        "mgb_lineage": [{"processStep": [{"description": "Conversao cartografica"}]}],
+        "mgb_reference_system": [{"code": "4674", "codeSpace": "EPSG"}],
+        "mgb_resource_maintenance": [{"maintenanceAndUpdateFrequency": "annually"}],
+    }
+
+    patched = patch_metadata_xml(xml, fields)
+    root = etree.fromstring(patched.encode())
+    ns = {"gmd": "http://www.isotc211.org/2005/gmd", "gco": "http://www.isotc211.org/2005/gco",
+          "mgb": "https://dados.gov.br/perfil/mgb/2.0"}
+
+    assert root.xpath("string(./gmd:metadataStandardName/gco:CharacterString)", namespaces=ns) == "Perfil MGB"
+    assert root.xpath("string(./gmd:metadataStandardVersion/gco:CharacterString)", namespaces=ns) == "2.0"
+    assert root.xpath("string(./gmd:language/gmd:LanguageCode/@codeListValue)", namespaces=ns) == "por"
+    assert root.xpath("string(.//gmd:MD_ProgressCode/@codeListValue)", namespaces=ns) == "planned"
+    assert root.xpath("string(.//gmd:statement/gco:CharacterString)", namespaces=ns) == "Conversao cartografica"
+    assert root.xpath("string(.//gmd:referenceSystemIdentifier//gmd:code/gco:CharacterString)", namespaces=ns) == "4674"
+    assert root.xpath("string(.//mgb:MGB2Metadata)", namespaces=ns).startswith("MGB2-JSON-v2:")
 
 
 @pytest.mark.parametrize("scope", ["dataset", "series", "service"])

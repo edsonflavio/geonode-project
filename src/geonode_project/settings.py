@@ -77,5 +77,5 @@ MGB_STRICT_REQUIRED = os.getenv(
 ).lower() == "true"
 MGB_FAIL_FAST = os.getenv("MGB_FAIL_FAST", str(globals().get("MGB_FAIL_FAST", False))).lower() == "true"
 METADATA_FORM_PROFILE = os.getenv(
-    "METADATA_FORM_PROFILE", str(globals().get("METADATA_FORM_PROFILE", "mgb2"))
+    "METADATA_FORM_PROFILE", str(globals().get("METADATA_FORM_PROFILE", "mgb2_full"))
 ).lower()

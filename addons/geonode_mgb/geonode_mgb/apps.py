@@ -76,3 +76,30 @@ class MGBConfig(AppConfig):
             LOGGER.error("Perfil MGB 2.0: %d campo(s) não registrado(s): %s", len(report.failed), message)
             if fail_fast:
                 raise ImproperlyConfigured(f"Perfil MGB 2.0: falha ao registrar campos: {message}")
+
+        self._connect_catalogue_signal()
+
+    @staticmethod
+    def _connect_catalogue_signal() -> None:
+        try:
+            from django.db.models.signals import post_save
+            from geonode.base.models import ResourceBase
+
+            from .models import MGBField
+            from .signals import patch_resource_catalogue
+        except ImportError:
+            LOGGER.info("Sincronização ISO do catálogo indisponível neste ambiente de teste.")
+            return
+
+        post_save.connect(
+            lambda sender, instance, **kwargs: patch_resource_catalogue(instance),
+            sender=MGBField,
+            dispatch_uid="geonode_mgb.patch_mgb_field_catalogue",
+            weak=False,
+        )
+        post_save.connect(
+            lambda sender, instance, **kwargs: patch_resource_catalogue(instance),
+            sender=ResourceBase,
+            dispatch_uid="geonode_mgb.patch_resource_catalogue",
+            weak=False,
+        )
